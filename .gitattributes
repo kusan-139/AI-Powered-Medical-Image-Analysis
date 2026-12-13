@@ -1,2 +1,2 @@
 models/saved/*.pt binary
-models/saved/*.pt.part* binary
+models/saved/*.npz binary

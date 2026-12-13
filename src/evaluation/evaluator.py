@@ -156,7 +156,7 @@ def run_full_evaluation(task='pneumonia',model_path=None,save_report=True,use_am
         result['checkpoint_sha256']=digest(saved); result['model_path']=str(saved)
         report=ROOT/'outputs/reports'/f"{task}_eval_{out.parent.name.replace('-', '_')}.json"
         write_json(report,result)
-        write_json(ROOT/'models/saved'/f'{task}_model.json',{'pipeline_version':VERSION,'checkpoint_sha256':digest(saved),
+        write_json(ROOT/'models/research'/f'{task}_model.json',{'pipeline_version':VERSION,'checkpoint_sha256':digest(saved),
                    'manifest_sha256':data['manifest_sha256'],'backbone':cfg['backbone'],'best_val_metric':result['training_status']['best_metric'],
                    'training_status':result['training_status']['status'],'report':str(report)})
         write_json(out/'evaluation.json',result)

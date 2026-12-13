@@ -108,10 +108,9 @@
     },
     {
       "name": "EfficientNet-B0 + specialist",
-      "checkpoint": "models/saved/oct_efficientnet_b0.pt",
-      "sha256": "a56db7239cb87ef535c0fde84e6105ee82484c25ed50257a7f0655e712b5f582",
+      "checkpoint": "models/saved/oct_efficientnet_b0_specialist.pt",
+      "sha256": "916763ec77e3dd48042f495ec1a7e0fc811f1e5e2ae85e3ab12d9c9228e3eb13",
       "backbone": "efficientnet_b0",
-      "head": "models/saved/oct_efficientnet_b0_cnv_drusen_head.pt",
       "head_sha256": "633410ed4cd28a51dfb371c16c86a6cf4849345da83a2a57c6071ab2575c37fd",
       "policy": {
         "cutoff": -0.2960330843925476,
@@ -132,17 +131,13 @@
     },
     {
       "name": "U-Net / DenseNet-201",
-      "checkpoint": "models/saved/brain_unet_densenet201.pt",
-      "sha256": "66985d504608435d1b3a479564d00ec1159d2448e60fecd7a41328150e0c7556",
+      "checkpoint": "models/saved/brain_unet_densenet201.npz",
+      "sha256": "79d1e96b369ab055775f67fb503bf565dfc0216f5781c414b2c0b4c8d64ccb15",
       "policy": {
         "threshold": 0.5
       },
       "backbone": "densenet201",
-      "parts": [
-        "models/saved/brain_unet_densenet201.pt.part01",
-        "models/saved/brain_unet_densenet201.pt.part02",
-        "models/saved/brain_unet_densenet201.pt.part03"
-      ]
+      "unpacked_sha256": "66985d504608435d1b3a479564d00ec1159d2448e60fecd7a41328150e0c7556"
     },
     {
       "name": "U-Net / EfficientNet-B0",

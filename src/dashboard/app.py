@@ -235,7 +235,7 @@ def create_app(*, offline=False) -> Flask:
 
         from models.checkpoint import checkpoint_digest
 
-        metadata = _read_json(MODEL_DIR / f"{task}_model.json") or {}
+        metadata = _read_json((MODEL_DIR if task == "oct" else ROOT / "models/research") / f"{task}_model.json") or {}
         if metadata.get("pipeline_version") != "repair-v3":
             return jsonify(error="Legacy evaluation superseded by the data audit. Corrected training/evaluation is required."), 404
         digest = checkpoint_digest(model_path)
@@ -266,7 +266,7 @@ def create_app(*, offline=False) -> Flask:
                 return jsonify(error=str(error)), 404
             if task == 'pneumonia':
                 return jsonify(entry['history'])
-        metadata = _read_json(MODEL_DIR / f"{task}_model.json") or {}
+        metadata = _read_json((MODEL_DIR if task == "oct" else ROOT / "models/research") / f"{task}_model.json") or {}
         if metadata.get("pipeline_version") != "repair-v3":
             return jsonify(error="Legacy training history is superseded."), 404
         from data.manifests import digest
@@ -312,7 +312,7 @@ def _get_trained_models(offline=False):
                                 policy=entry['policy'] if ready else None)
             continue
         path = MODEL_DIR / f"{task}_best.pt"
-        metadata = _read_json(MODEL_DIR / f"{task}_model.json") or {}
+        metadata = _read_json((MODEL_DIR if task == "oct" else ROOT / "models/research") / f"{task}_model.json") or {}
         present = path.is_file()
         try:
             audit = load_manifest_audit(task) if present else {}

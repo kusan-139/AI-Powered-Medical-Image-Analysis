@@ -1,7 +1,6 @@
 """Comparison guardrails and integration against installed weights."""
 import base64
 import hashlib
-import json
 from io import BytesIO
 from pathlib import Path
 import sys
@@ -57,25 +56,18 @@ class DashboardComparison(unittest.TestCase):
     def test_saved_weights_match_manifests_without_training_archives(self):
         saved = ROOT / 'models/saved'
 
-        def check(paths, expected):
-            digest = hashlib.sha256()
-            for path in paths:
-                self.assertEqual((ROOT/path).parent, saved)
-                digest.update((ROOT/path).read_bytes())
-            self.assertEqual(digest.hexdigest(), expected)
-
-        extras = json.loads((saved/'research_extras.json').read_text())
+        files = set()
         for task, spec in selection()['tasks'].items():
             entries = comparison.roster(task)
+            self.assertEqual(len(entries), 3)
             self.assertEqual(entries[0]['checkpoint'], spec['checkpoint'])
             for entry in entries:
-                check(entry.get('parts', [entry['checkpoint']]), entry['sha256'])
-                if 'head' in entry:
-                    check([entry['head']], entry['head_sha256'])
-        for entry in extras.values():
-            check([entry['checkpoint']], entry['sha256'])
-        pair = extras['oct_densenet201']['specialist']
-        check([pair['head']], pair['head_sha256'])
+                path = ROOT / entry['checkpoint']
+                self.assertEqual(path.parent, saved)
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), entry['sha256'])
+                files.add(path)
+        self.assertEqual(len(files), 12)
+        self.assertEqual(files, set(saved.iterdir()))
 
     def test_specialist_ties_and_unrouted_classes(self):
         head=dict(mean=0,std=1,network=torch.nn.Identity())

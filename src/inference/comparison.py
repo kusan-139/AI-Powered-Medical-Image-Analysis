@@ -16,7 +16,7 @@ from models.checkpoint import model_from_checkpoint
 from preprocessing.preprocess import restore_map, validate_image
 
 MANIFEST = ROOT / 'models/research/comparison.json'
-FINGERPRINT = 'a98ba54ecadd6d86f8289024df4fec096171b901305478c355b87f5e245269e2'
+FINGERPRINT = '4f6fbf42b235eba4e2a05798fa3992b67c496e8a44d4d01a4a2099eb95a8c72c'
 # Avoid competing GPU allocations from concurrent comparison requests.
 _lock = Lock()
 
@@ -28,16 +28,16 @@ def roster(task):
     return json.loads(blob)[task]
 
 
-def _verified(path, expected, parts=()):
-    source = ROOT / path
-    if source.is_file():
-        blob = source.read_bytes()
-    elif parts:
-        blob = b''.join((ROOT / part).read_bytes() for part in parts)
-    else:
-        raise FileNotFoundError('Local model archive required.')
+def _verified(path, expected, unpacked_sha256=None):
+    blob = (ROOT / path).read_bytes()
     if hashlib.sha256(blob).hexdigest() != expected:
         raise ValueError('Comparison weights do not match the frozen study.')
+    if unpacked_sha256:
+        # Group bytes by position within each float for lossless compression.
+        with np.load(BytesIO(blob), allow_pickle=False) as archive:
+            blob = archive['lanes'].T.tobytes() + archive['tail'].tobytes()
+        if hashlib.sha256(blob).hexdigest() != unpacked_sha256:
+            raise ValueError('Reconstructed checkpoint differs from the study.')
     return torch.load(BytesIO(blob), map_location='cpu', weights_only=True)
 
 
@@ -78,17 +78,17 @@ def _overlay(image, spatial, target, size):
 class ComparisonPredictor(Predictor):
     def __init__(self, task, entry, device):
         self.task, self.selection, self.device = task, entry, device
-        ck = _verified(entry['checkpoint'], entry['sha256'], entry.get('parts', ()))
+        ck = _verified(entry['checkpoint'], entry['sha256'], entry.get('unpacked_sha256'))
         self.pair = None
-        if 'head' in entry:
+        if 'head_sha256' in entry:
             # The specialist archive stores a fine-tuned B0 state and a separate MLP.
             from training.trainer import build_model
             self.config = dict(backbone=entry['backbone'], num_classes=4, class_names=CLASSES[task],
                                input_size=[224,224], calibration=entry['policy'])
             self.model = build_model(task,self.config,False)
-            self.model.load_state_dict(ck, strict=True)
+            self.model.load_state_dict(ck['backbone'], strict=True)
             self.model.to(device).eval()
-            head = _verified(entry['head'], entry['head_sha256'])
+            head = ck['specialist']
             net = torch.nn.Sequential(torch.nn.Linear(len(head['mean']),128),torch.nn.ReLU(),
                                       torch.nn.Dropout(.2),torch.nn.Linear(128,1))
             net.load_state_dict(head['head'], strict=True)
