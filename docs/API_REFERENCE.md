@@ -33,7 +33,7 @@ The response contains `task`, `status` set to `offline_only`, and exactly three 
 
 On CUDA, offline single-image classification and comparison use repeated copies of the input to match the study’s inference batch shapes (16 chest, 8 skin and OCT). Only the first output is used. This limits score drift from batch-dependent GPU kernels. Skin still averages the four distinct orientations within each model.
 
-Missing or mismatched weights return 503 for the whole comparison. OCT requires both DenseNet checkpoints, the fine-tuned B0 weights and the specialist head from the local archive. The specialist applies the frozen offset and routes CNV/DRUSEN calls through its calibrated pair classifier. OCT remains unavailable through `/api/predict` and `/api/evaluate/oct`.
+Missing or mismatched weights return 503 for the whole comparison. OCT requires both DenseNet checkpoints, the fine-tuned B0 weights and the specialist head from [models/saved](../models/saved/). The specialist applies the frozen offset and routes CNV/DRUSEN calls through its calibrated pair classifier. OCT remains unavailable through `/api/predict` and `/api/evaluate/oct`.
 
 ## Selected research profile
 
@@ -43,7 +43,7 @@ Run `python main.py --mode dashboard --offline` for the localhost-only research 
 - `POST /api/predict` returns the ordinary classifier output, `checkpoint_sha256`, `status` and `policy`. Chest uses DenseNet-201 and adds `pneumonia_alert` from the calibrated positive probability at the inclusive threshold. A Pneumonia argmax can be below the alert threshold. Grad-CAM targets the ordinary class.
 - Skin uses EfficientNet-B1. Its `rotation_mean` averages the melanoma scores for 0°, 90°, 180° and 270°. A positive ordinary call or a mean at or above the threshold sets the single `melanoma_review` flag. MRI uses a ResNet-34 U-Net with a 0.50 cutoff.
 - `GET /api/evaluate/pneumonia` and `GET /api/evaluate/skin` expose ordinary metrics and a separate `operating` object for the historical alert or review counts. The chest dashboard matrix uses alert decisions. Skin shows the seven ordinary classes.
-- The OCT research candidate remains withheld. Its weights are excluded from GitHub. Eligible OCT requests return HTTP 503 for prediction and 404 for evaluation. Model availability is false.
+- The repository includes OCT weights for offline comparison only. Eligible OCT requests return HTTP 503 for prediction and 404 for evaluation. Model availability is false.
 
 ## Repair-v3 changes
 

@@ -79,7 +79,7 @@ function showModel() {
     pneumonia: 'Pneumonia alert at probability ≥ ' + p.threshold?.toFixed(6) + ' (98% calibration sensitivity target).',
     skin: 'Review ordinary melanoma calls or a four-rotation mean ≥ ' + p.threshold?.toFixed(6) + ' (0°, 90°, 180°, 270°).',
     brain: 'Mask threshold ≥ ' + p.threshold + '.',
-    oct: spec.reason + (offline ? ' Compare models is available with the local OCT archive.' : '')
+    oct: spec.reason + (offline ? ' Use Compare models for offline OCT research.' : '')
   }[task];
   const published = task === 'pneumonia' ? ' This session uses EfficientNet-B2 at 0.50.' :
     task === 'skin' ? ' This session uses ordinary classification.' : '';
@@ -236,7 +236,7 @@ async function compareModels() {
       pneumonia: 'Heatmaps explain the ordinary class. Alerts use each model’s own threshold fitted for 98% calibration sensitivity.',
       skin: 'Heatmaps explain the upright class. Review includes every ordinary melanoma call plus scores meeting the four-rotation threshold.',
       brain: 'White pixels show predicted foreground at a 0.50 threshold. Coverage describes this slice only.',
-      oct: 'Local research only. OCT remains withheld. For routed CNV and DRUSEN calls, the specialist heatmap explains the pair decision margin.'
+      oct: 'Offline research only. Single-model OCT prediction is disabled. For routed CNV and DRUSEN calls, the specialist heatmap explains the pair decision margin.'
     }[task];
     $('comparison').hidden = false;
     $('comparison-cards').scrollLeft = 0;

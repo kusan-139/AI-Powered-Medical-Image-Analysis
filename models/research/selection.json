@@ -22,7 +22,7 @@
     },
     "oct": {
       "backbone": "densenet201.tv_in1k",
-      "checkpoint": "outputs/densenet-201/study-01/oct/candidate.pt",
+      "checkpoint": "models/saved/oct_densenet201.pt",
       "frozen_sha256": "98a2c47253a026bbf6658a096899372284b1726d4d99bb3457742061c9328ee9",
       "input_size": [
         224,
@@ -42,7 +42,7 @@
     "pneumonia": {
       "backbone": "densenet201.tv_in1k",
       "best_epoch": 19,
-      "checkpoint": "outputs/densenet-201/study-01/pneumonia/candidate.pt",
+      "checkpoint": "models/saved/pneumonia_densenet201.pt",
       "frozen_sha256": "30579ad2cd886a0ca7634ed278c820a68adf9a632da846d2241064efdd3e55c0",
       "history": {
         "train_loss": [

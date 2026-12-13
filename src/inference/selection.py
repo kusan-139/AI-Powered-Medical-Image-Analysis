@@ -8,7 +8,7 @@ from models.checkpoint import load_model
 
 ROOT = Path(__file__).resolve().parents[2]
 SELECTION = ROOT / 'models/research/selection.json'
-FINGERPRINT = '4ec0f3359d9ddde2bfbdf3972f34f880c13a6dd776b283fe5ff6fa4fee78d5b9'
+FINGERPRINT = '3a65d2a4528af7ec6e2b490a60c0110008ed705c0b9925de9e34ff88edc3572a'
 
 
 def selection():

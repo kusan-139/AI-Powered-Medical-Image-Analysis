@@ -2,7 +2,7 @@
   "pneumonia": [
     {
       "name": "DenseNet-201",
-      "checkpoint": "outputs/densenet-201/study-01/pneumonia/candidate.pt",
+      "checkpoint": "models/saved/pneumonia_densenet201.pt",
       "sha256": "5363b25b72e562b0c4332dbb14783729c40bd875793a9cbab6907c2b699fc03d",
       "policy": {
         "temperature": 2.0117577670446485,
@@ -12,16 +12,13 @@
     },
     {
       "name": "DenseNet-121",
-      "checkpoint": "outputs/chest-densenet/20261213/train/candidate.pt",
+      "checkpoint": "models/saved/pneumonia_densenet121.pt",
       "sha256": "60107f90a7681f756067cc7dd05d0c446af3b46fbfb8a8dacc68353957af3d6c",
       "policy": {
         "temperature": 1.864719651475763,
         "threshold": 0.9918064729894399
       },
-      "backbone": "densenet121.tv_in1k",
-      "parts": [
-        "models/research/compare/pneumonia-d121.01"
-      ]
+      "backbone": "densenet121.tv_in1k"
     },
     {
       "name": "EfficientNet-B2",
@@ -55,7 +52,7 @@
     },
     {
       "name": "DenseNet-121",
-      "checkpoint": "outputs/densenet-121/20261213/skin/candidate.pt",
+      "checkpoint": "models/saved/skin_densenet121.pt",
       "sha256": "bdc88044320cfbba5017e0c86fc6d3c83b5d629ef153bb903e3cf24065eb6ca4",
       "policy": {
         "temperature": 2.292675941672386,
@@ -69,14 +66,11 @@
         "melanoma_index": 4,
         "retain_ordinary": true
       },
-      "backbone": "densenet121.tv_in1k",
-      "parts": [
-        "models/research/compare/skin-d121.01"
-      ]
+      "backbone": "densenet121.tv_in1k"
     },
     {
       "name": "DenseNet-201",
-      "checkpoint": "outputs/densenet-201/study-01/skin/candidate.pt",
+      "checkpoint": "models/saved/skin_densenet201.pt",
       "sha256": "40d3c1c67561aeb6be92b1cc270c8483e48d693fc0e9d76cd7937627a7051dde",
       "policy": {
         "temperature": 1.8425845106478635,
@@ -90,17 +84,13 @@
         "melanoma_index": 4,
         "retain_ordinary": true
       },
-      "backbone": "densenet201.tv_in1k",
-      "parts": [
-        "models/research/compare/skin-d201.01",
-        "models/research/compare/skin-d201.02"
-      ]
+      "backbone": "densenet201.tv_in1k"
     }
   ],
   "oct": [
     {
       "name": "DenseNet-201",
-      "checkpoint": "outputs/densenet-201/study-01/oct/candidate.pt",
+      "checkpoint": "models/saved/oct_densenet201.pt",
       "sha256": "4124db1e4661272a2e691e310e80b81c2b04ba76ed1f0378d1200802e6b65675",
       "policy": {
         "temperature": 2.0321335584999
@@ -109,7 +99,7 @@
     },
     {
       "name": "DenseNet-121",
-      "checkpoint": "outputs/densenet-121/20261213/oct/candidate.pt",
+      "checkpoint": "models/saved/oct_densenet121.pt",
       "sha256": "bff38a8720479ae822fb84ceec718ba70d4df1b019df43cf4cb9063eb18c589e",
       "policy": {
         "temperature": 2.3747921980335778
@@ -118,10 +108,10 @@
     },
     {
       "name": "EfficientNet-B0 + specialist",
-      "checkpoint": "outputs/balanced-finetuning/20261211/oct/control/weights.pt",
+      "checkpoint": "models/saved/oct_efficientnet_b0.pt",
       "sha256": "a56db7239cb87ef535c0fde84e6105ee82484c25ed50257a7f0655e712b5f582",
       "backbone": "efficientnet_b0",
-      "head": "outputs/oct-pair-specialist/study-01/best.pt",
+      "head": "models/saved/oct_efficientnet_b0_cnv_drusen_head.pt",
       "head_sha256": "633410ed4cd28a51dfb371c16c86a6cf4849345da83a2a57c6071ab2575c37fd",
       "policy": {
         "cutoff": -0.2960330843925476,
@@ -142,29 +132,26 @@
     },
     {
       "name": "U-Net / DenseNet-201",
-      "checkpoint": "outputs/densenet-201/study-01/brain/train/densenet201/best.pt",
+      "checkpoint": "models/saved/brain_unet_densenet201.pt",
       "sha256": "66985d504608435d1b3a479564d00ec1159d2448e60fecd7a41328150e0c7556",
       "policy": {
         "threshold": 0.5
       },
       "backbone": "densenet201",
       "parts": [
-        "models/research/compare/brain-d201.01",
-        "models/research/compare/brain-d201.02",
-        "models/research/compare/brain-d201.03"
+        "models/saved/brain_unet_densenet201.pt.part01",
+        "models/saved/brain_unet_densenet201.pt.part02",
+        "models/saved/brain_unet_densenet201.pt.part03"
       ]
     },
     {
       "name": "U-Net / EfficientNet-B0",
-      "checkpoint": "outputs/densenet-201/study-01/brain/train/efficientnet-b0/best.pt",
+      "checkpoint": "models/saved/brain_unet_efficientnet_b0.pt",
       "sha256": "a3af217d0df5b90d84b610eac1414d526ffb6d9c616f28740ca83a7283687ed4",
       "policy": {
         "threshold": 0.5
       },
-      "backbone": "efficientnet-b0",
-      "parts": [
-        "models/research/compare/brain-b0.01"
-      ]
+      "backbone": "efficientnet-b0"
     }
   ]
 }

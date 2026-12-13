@@ -156,9 +156,7 @@ def create_app(*, offline=False) -> Flask:
                 response.cache_control.no_store = True
                 return response
             except FileNotFoundError:
-                message = ('Offline OCT comparison requires the local research weights. They are withheld from GitHub.'
-                           if task=='oct' else 'The comparison requires all three model files and the restored dataset manifests.')
-                return jsonify(error=message), 503
+                return jsonify(error='Check the weights in models/saved and restore the dataset manifests.'), 503
             except (ValueError, OSError, RuntimeError):
                 app.logger.exception('Offline comparison unavailable for %s',task)
                 return jsonify(error='Model verification or inference failed. Check the local research files.'), 503

@@ -16,7 +16,7 @@ from models.checkpoint import model_from_checkpoint
 from preprocessing.preprocess import restore_map, validate_image
 
 MANIFEST = ROOT / 'models/research/comparison.json'
-FINGERPRINT = 'c655cb6c99ee61fcb65fa883b31283bc4c73148c8dada6e70cf91febf2c5cbe6'
+FINGERPRINT = 'a98ba54ecadd6d86f8289024df4fec096171b901305478c355b87f5e245269e2'
 # Avoid competing GPU allocations from concurrent comparison requests.
 _lock = Lock()
 

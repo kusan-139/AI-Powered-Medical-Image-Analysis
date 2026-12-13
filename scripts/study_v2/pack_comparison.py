@@ -1,4 +1,4 @@
-"""Package pinned non-OCT comparison checkpoints for a source checkout."""
+"""Copy or split the multipart comparison checkpoint for a source checkout."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -15,7 +15,11 @@ def pack(destination):
         for entry in roster(task):
             if not entry.get('parts'):
                 continue
-            data = (ROOT/entry['checkpoint']).read_bytes()
+            source = ROOT/entry['checkpoint']
+            if source.is_file():
+                data = source.read_bytes()
+            else:
+                data = b''.join((ROOT/part).read_bytes() for part in entry['parts'])
             if (hashlib.sha256(data).hexdigest() != entry['sha256'] or
                     (len(data)+size-1)//size != len(entry['parts'])):
                 raise ValueError('Source weights differ from comparison manifest')

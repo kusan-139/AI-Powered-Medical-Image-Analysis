@@ -1,4 +1,4 @@
-"""Export the four reviewed choices from a complete local study, without publishing OCT."""
+"""Export the four reviewed choices from a complete local study, keeping OCT comparison-only."""
 import hashlib
 import json
 import torch
@@ -21,6 +21,10 @@ def export(task, label, key, reason):
         path, sha = ROOT / ref['checkpoint'], ref['sha256']
     if digest(path) != sha:
         raise ValueError('Checkpoint changed')
+    if key == 'dense':
+        path = ROOT / 'models/saved' / f'{task}_densenet201.pt'
+        if digest(path) != sha:
+            raise ValueError('Saved weights differ from the study checkpoint')
     model, cfg = load_model(task, path, 'cpu')
     if task == 'brain':
         policy = dict(threshold=lock['threshold'])

@@ -1,0 +1,34 @@
+{
+  "brain_unet_densenet121": {
+    "checkpoint": "models/saved/brain_unet_densenet121.pt",
+    "sha256": "111c7ab61576f045d3c21e4556def73b3f9a508c39e9425ae677e587e872303c",
+    "policy": {
+      "threshold": 0.5
+    }
+  },
+  "oct_densenet201": {
+    "checkpoint": "models/saved/oct_densenet201.pt",
+    "sha256": "4124db1e4661272a2e691e310e80b81c2b04ba76ed1f0378d1200802e6b65675",
+    "classes": [
+      "CNV",
+      "DME",
+      "DRUSEN",
+      "NORMAL"
+    ],
+    "status": "offline_only",
+    "recalibrated_cutoff_only": {
+      "cutoff": -1.4922372102737427,
+      "drusen_offset": 3.0,
+      "temperature": 1.1477143590452616
+    },
+    "specialist": {
+      "head": "models/saved/oct_densenet201_cnv_drusen_head.pt",
+      "head_sha256": "b85f4fda01da446364fd36c7b64129d0e197f187700af9dfb9df57f46f69a57d",
+      "policy": {
+        "cutoff": -0.8168888688087463,
+        "drusen_offset": 3.0,
+        "temperature": 1.632953208040573
+      }
+    }
+  }
+}

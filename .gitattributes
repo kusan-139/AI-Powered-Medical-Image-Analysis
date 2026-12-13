@@ -1,1 +1,2 @@
-models/research/compare/* binary
+models/saved/*.pt binary
+models/saved/*.pt.part* binary

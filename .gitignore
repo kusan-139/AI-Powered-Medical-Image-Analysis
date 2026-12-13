@@ -101,4 +101,14 @@ outputs/legacy_before_repair_v3/
 !models/saved/brain_best.pt
 !models/saved/pneumonia_best.pt
 !models/saved/skin_best.pt
-!outputs/densenet-201/study-01/pneumonia/candidate.pt
+!models/saved/brain_unet_densenet121.pt
+!models/saved/brain_unet_efficientnet_b0.pt
+!models/saved/oct_densenet121.pt
+!models/saved/oct_densenet201.pt
+!models/saved/oct_densenet201_cnv_drusen_head.pt
+!models/saved/oct_efficientnet_b0.pt
+!models/saved/oct_efficientnet_b0_cnv_drusen_head.pt
+!models/saved/pneumonia_densenet121.pt
+!models/saved/pneumonia_densenet201.pt
+!models/saved/skin_densenet121.pt
+!models/saved/skin_densenet201.pt

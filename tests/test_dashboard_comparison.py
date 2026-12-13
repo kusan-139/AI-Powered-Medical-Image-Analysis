@@ -1,5 +1,7 @@
 """Comparison guardrails and integration against installed weights."""
 import base64
+import hashlib
+import json
 from io import BytesIO
 from pathlib import Path
 import sys
@@ -52,6 +54,29 @@ class DashboardComparison(unittest.TestCase):
         with self.assertRaises(ValueError):
             comparison._verified(Path(__file__),'f'*64)
 
+    def test_saved_weights_match_manifests_without_training_archives(self):
+        saved = ROOT / 'models/saved'
+
+        def check(paths, expected):
+            digest = hashlib.sha256()
+            for path in paths:
+                self.assertEqual((ROOT/path).parent, saved)
+                digest.update((ROOT/path).read_bytes())
+            self.assertEqual(digest.hexdigest(), expected)
+
+        extras = json.loads((saved/'research_extras.json').read_text())
+        for task, spec in selection()['tasks'].items():
+            entries = comparison.roster(task)
+            self.assertEqual(entries[0]['checkpoint'], spec['checkpoint'])
+            for entry in entries:
+                check(entry.get('parts', [entry['checkpoint']]), entry['sha256'])
+                if 'head' in entry:
+                    check([entry['head']], entry['head_sha256'])
+        for entry in extras.values():
+            check([entry['checkpoint']], entry['sha256'])
+        pair = extras['oct_densenet201']['specialist']
+        check([pair['head']], pair['head_sha256'])
+
     def test_specialist_ties_and_unrouted_classes(self):
         head=dict(mean=0,std=1,network=torch.nn.Identity())
         policy=dict(drusen_offset=3.,cutoff=0.)
@@ -80,10 +105,6 @@ class DashboardComparison(unittest.TestCase):
                 with Image.open(BytesIO(payload)) as image:
                     size=image.size
                 response=client.post('/api/compare',data=dict(task=task,file=(BytesIO(payload),path.name)))
-                if task=='oct' and not (ROOT/entries[0]['checkpoint']).exists():
-                    self.assertEqual(response.status_code,503)
-                    self.assertIn('local research weights',response.json['error'])
-                    continue
                 self.assertEqual(response.status_code,200,response.json.get('error'))
                 self.assertTrue(response.cache_control.no_store)
                 results=response.json['results']

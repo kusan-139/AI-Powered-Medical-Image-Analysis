@@ -4,7 +4,7 @@
 
 Built by **[Kusan Chakraborty](https://github.com/kusan-139)**. The Flask dashboard lets you load public dataset examples, run the available models locally, and inspect classification heatmaps, segmentation masks, and held-out evaluation results.
 
-[Quick start](#quick-start) · [Compare models](#compare-models) · [Dataset downloads](data/README.md) · [Research results](#research-evaluation) · [MIT License](LICENSE)
+[Saved model weights](models/saved/) · [Quick start](#quick-start) · [Compare models](#compare-models) · [Dataset downloads](data/README.md) · [Research results](#research-evaluation) · [MIT License](LICENSE)
 
 ## Selected research models
 
@@ -60,13 +60,13 @@ In the **offline dashboard**, choose a task and load one example or upload one i
 | Chest X-ray | DenseNet-201 · DenseNet-121 · EfficientNet-B2 | Predicted class, Grad-CAM, pneumonia probability and alert at each model’s calibrated threshold |
 | Dermoscopy | EfficientNet-B1 · DenseNet-121 · DenseNet-201 | Upright class and Grad-CAM, four-rotation melanoma score and one review decision per model |
 | Brain MRI | ResNet-34 · DenseNet-201 · EfficientNet-B0 as U-Net encoders | Binary masks, slice coverage and mean foreground score |
-| Retinal OCT | DenseNet-201 · DenseNet-121 · EfficientNet-B0 with CNV/DRUSEN specialist | Class, DRUSEN probability and Grad-CAM, available only with the local OCT archive |
+| Retinal OCT | DenseNet-201 · DenseNet-121 · EfficientNet-B0 with CNV/DRUSEN specialist | Class, DRUSEN probability and Grad-CAM in offline mode |
 
 The cards show independent results. No scores or masks are averaged across models. Grad-CAM highlights positive contributions to the displayed class. For a routed OCT specialist decision, it explains the CNV/DRUSEN decision margin. White MRI mask pixels indicate predicted foreground. These views support research inspection only.
 
-**Checkpoint availability.** The checkout includes the chest, skin and MRI comparison weights. Additional [checkpoint parts](models/research/compare/) load automatically in memory. The [comparison manifest](models/research/comparison.json) fixes the model order, SHA-256 hashes and operating policies. The dashboard rejects missing or mismatched weights.
+**Checkpoint availability.** All four tasks have named weights in [models/saved](models/saved/). The dashboard combines the three MRI DenseNet-201 parts in memory. The [comparison manifest](models/research/comparison.json) fixes the model order, SHA-256 hashes and operating policies. The dashboard rejects missing or mismatched weights.
 
-**OCT remains withheld.** The local experiment workspace can compare OCT models in offline mode. GitHub excludes the OCT weights, including the specialist head. A fresh clone cannot run that comparison without the matching files listed in the manifest. The published server has no comparison endpoint. See the [API reference](docs/API_REFERENCE.md#offline-comparison) for details.
+**OCT is available for offline comparison.** After restoring the datasets, choose **Compare models** to run all three OCT models. The [additional research settings](models/saved/research_extras.json) document the separate DenseNet-201 specialist and recalibrated cutoff experiments. Single-model OCT prediction remains disabled pending independent validation. See the [API reference](docs/API_REFERENCE.md#offline-comparison) for details.
 
 ![Brain MRI dashboard showing a binary lesion mask and its foreground coverage](docs/screenshots/brain-mri-mask.png)
 

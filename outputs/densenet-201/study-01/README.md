@@ -18,7 +18,7 @@ Single-seed historical replay on the project's existing splits. All checkpoints 
 
 ## Running the selected models
 
-The [selection manifest](../../../models/research/selection.json) links the DenseNet-201 chest checkpoint, retained EfficientNet-B1 skin policy and ResNet-34 U-Net. The OCT entry identifies a withheld local candidate. Its weights are excluded from the public checkout. After [restoring the data](../../../README.md#quick-start), run the following from the project root.
+The [selection manifest](../../../models/research/selection.json) links the DenseNet-201 chest checkpoint, retained EfficientNet-B1 skin policy and ResNet-34 U-Net. The [saved OCT weights](../../../models/saved/) support offline comparison only. After [restoring the data](../../../README.md#quick-start), run the following from the project root.
 
 ~~~powershell
 python main.py --mode dashboard --offline
