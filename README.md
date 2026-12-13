@@ -1,81 +1,85 @@
 # AI-Powered Medical Image Analysis
 
-A PyTorch research project with a Flask dashboard for local inference and held-out evaluation on public imaging datasets. The outputs are intended for experimentation and have no clinical validation.
+**A PyTorch research workspace for chest X-rays, dermoscopy, brain MRI, and retinal OCT.**
 
-| Task | Dataset | Model | Output |
+Built by **[Kusan Chakraborty](https://github.com/kusan-139)**. The Flask dashboard lets you load public dataset examples, run the available models locally, and inspect classification heatmaps, segmentation masks, and held-out evaluation results.
+
+[Quick start](#quick-start) · [Dataset downloads](data/README.md) · [Research results](#research-evaluation) · [MIT License](LICENSE)
+
+![MedImage Lab dashboard showing a chest X-ray Grad-CAM heatmap and the calibrated model output](docs/screenshots/chest-xray-gradcam.png)
+
+*Chest X-ray example by Kermany, Zhang, and Goldbaum. The dashboard shows a Grad-CAM heatmap alongside the model’s calibrated score. [Source dataset](https://doi.org/10.17632/rscbjbr9sj.3)*
+
+## Supported tasks
+
+| Task | Dataset | Model | What you can inspect |
 | --- | --- | --- | --- |
-| Pneumonia | Chest X-Ray v2 | EfficientNet-B2 | Normal or pneumonia research score, with optional Grad-CAM |
-| Retinal OCT | Kermany retinal OCT | EfficientNet-B0 | CNV, DME, DRUSEN or NORMAL with optional Grad-CAM |
-| Skin | HAM10000 | EfficientNet-B1 | One of seven lesion classes, with optional Grad-CAM |
-| Brain | LGG Brain MRI | U-Net with ResNet34 | Binary segmentation mask for one MRI slice |
+| Chest X-ray | Kermany Chest X-Ray v2 | EfficientNet-B2 | Normal or pneumonia classification and a Grad-CAM heatmap |
+| Dermoscopy | HAM10000 | EfficientNet-B1 | Seven-class lesion classification. Offline inference also provides a four-rotation melanoma review decision. |
+| Brain MRI | LGG MRI Segmentation | U-Net with a ResNet-34 encoder | Predicted lesion mask for a single MRI slice |
+| Retinal OCT | Kermany retinal OCT | EfficientNet-B0 | Offline research on CNV, DME, DRUSEN, and NORMAL. Dashboard predictions remain withheld pending release review. |
 
-## Repair-v3 pipeline
+The models support research experiments on compatible source images. Independent clinical validation remains pending.
 
-Legacy three-epoch models and reports are superseded. The original files are preserved in `outputs/legacy_before_repair_v3/`. See [the repair protocol](docs/REPAIR_PROTOCOL.md) and [actual run results](docs/REPAIR_RESULTS.md). Current inference requires a matching versioned manifest, preprocessing contract, class mapping, and development calibration; it never falls back to legacy weights.
+## Quick start
 
-Chest X-ray v2 and OCT use provider-based manifests and separate training directories. Old chest checkpoints and reports describe the previous data split. The dashboard requires evaluation of a checkpoint trained on the active manifest before showing model results for either new dataset.
+From PowerShell, clone the latest `main` branch and switch to the project folder.
 
-## Setup
+```powershell
+git clone https://github.com/kusan-139/AI-Powered-Medical-Image-Analysis.git
+Set-Location .\AI-Powered-Medical-Image-Analysis
+```
 
-Use Python 3.11 or later from the project root. Install a matching PyTorch and torchvision build first. The following uses the CUDA 12.8 build for the RTX 5060 workspace. CPU builds can use the CPU wheel index.
+**1. Install the Python dependencies.** The PyTorch command below uses the CUDA 12.8 build used on the RTX 5060 research workstation. Select the matching PyTorch build for your system if you use a different GPU or CPU-only inference. [PyTorch installation options](https://pytorch.org/get-started/locally/)
 
 ```powershell
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -r requirements.txt
-python main.py --mode setup
 ```
 
-See [the dataset guide](docs/DATASET_GUIDE.md) for the expected directories. The first pretrained run may download ImageNet weights. Use `--no-pretrained` to start with random initialization without downloading weights.
-
-### Files for running a fresh checkout
-
-This repository includes the published brain MRI, pneumonia and skin checkpoints, their metadata, source code, and selected research results and policies. The local research workspace also contains the datasets, matching manifests, original split snapshot, resumable training runs and per-case artifacts. Restore those separately at the paths documented in the [dataset guide](docs/DATASET_GUIDE.md) and the [research reproduction guide](outputs/research-v2/REPRODUCTION.md). The checkpoints verify the exact dataset manifests before inference. The original split snapshot is needed when rebuilding the historical skin and MRI splits.
-
-The OCT models remain withheld. The OCT reports describe historical research results.
-
-## Train, evaluate and predict
-
-The training-size workflow verifies cached arms or trains replacements, chooses a size independently for each task on validation, freezes its policy, and compares it with the starting model and 1,024-example control on single-seed historical replay. The default evaluation CLI reads the effective checkpoint and policy from the [offline decisions](outputs/training-size/dynamic/decisions.json). Each run retains its memberships, hashes, operating policies, paired measurements and 95% intervals. Withheld tasks are reported and skipped in a four-task evaluation.
+**2. Restore the datasets.** The script downloads all 19 ZIPs, verifies their checksums, and restores the images and original split manifests under `data/`. Allow about 14 GiB of free space for the data restore. [Dataset release and source licenses](https://github.com/kusan-139/AI-Powered-Medical-Image-Analysis/releases/tag/datasets-20261213)
 
 ```powershell
-python scripts/study_v2/training_size_workflow.py
-python main.py --mode evaluate --task all
-python main.py --mode predict --offline --task skin --image path/to/lesion.jpg
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Restore-Datasets.ps1
 ```
 
-Offline HAM10000 prediction returns the ordinary class and a separate melanoma review decision based on 0°, 90°, 180° and 270° rotations. The mean calibrated melanoma probability, the fitted threshold and mandatory ordinary melanoma calls determine referral. The default prediction CLI and Flask use the approved inference artifacts. The legacy staged evaluation command below runs the original training/publication procedure. For OCT it stages a report under `models/runs/provider-v3/oct/` for explicit review. See the [research results and release commands](docs/RESEARCH_EVALUATION_V1.md).
+**3. Start the dashboard.** Open [127.0.0.1:5000](http://127.0.0.1:5000) in your browser. Choose a task, select **Use example** or upload a compatible source image, then select **Run analysis**.
 
 ```powershell
-python main.py --mode prepare
-python -m unittest discover -s tests -v
-python scripts/verify_data.py
-python main.py --mode train --task all --smoke
-python main.py --mode train --task all
-python main.py --mode calibrate --task all
-python main.py --mode evaluate --task all --staged
-python main.py --mode predict --task pneumonia --image path/to/chest-image.jpeg
-python main.py --mode predict --task oct --image path/to/retinal-oct.jpeg
-python main.py --mode predict --task brain --image path/to/mri-slice.tif
 python main.py --mode dashboard
 ```
 
-Open http://127.0.0.1:5000. Pick the task before uploading. Prediction accepts compatible 8-bit source JPEG, PNG, and TIFF rasters. DICOM conversion is not validated for these models and is rejected. MRI expects the source dataset channel order and raster intensity format; source channels may repeat. An arbitrary MRI frame is not established as compatible. Blank and very low-contrast images are rejected; other wrong-modality inputs can still pass these heuristic checks.
+![Brain MRI dashboard showing a binary lesion mask and its foreground coverage](docs/screenshots/brain-mri-mask.png)
 
-The dashboard loads an evaluation only when its checkpoint hash matches the current saved model. Its reports come from the staged training and release workflow. Training history, test reports, masks and Grad-CAM images are written to `outputs/`. The Flask server listens on localhost by default. Use public research images in the demo.
+*Brain MRI example from Mateusz Buda’s LGG Segmentation Dataset. Mask coverage is the proportion of the slice marked by the model. [Source dataset](https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation)*
 
-## Project map
+## Command-line workflow
 
-- `main.py` provides the CLI.
-- `src/config.yaml` defines the task models, data locations and training settings.
-- `src/data/` implements dataset splits and tensor transforms.
-- `src/models/` defines the models and checkpoint loader.
-- `src/training/`, `src/evaluation/`, `src/inference/` and `src/explainability/` implement the model workflow.
-- `src/dashboard/` serves the Flask API and dashboard.
-- `notebooks/` contains optional Python scripts for data exploration, training, prediction and evaluation.
-- `models/runs/provider-v3/` and `models/runs/repair-v3/` hold resumable training runs and `models/saved/` holds evaluated inference artifacts. Preserved legacy weights are in `outputs/legacy_before_repair_v3/models/`.
+```powershell
+python main.py --mode predict --task pneumonia --image path/to/chest-image.jpeg
+python main.py --mode predict --offline --task skin --image path/to/lesion.jpg
+python main.py --mode evaluate --task all
+python -m unittest discover -s tests -v
+```
 
-See the [project report](docs/PROJECT_REPORT.md) for evaluation methodology and the [API reference](docs/API_REFERENCE.md) for request and response details.
+The standard CLI and dashboard load the saved inference checkpoints in `models/saved/`. Offline evaluation checks the selected checkpoint and operating policy against the [decision manifest](outputs/training-size/dynamic/decisions.json). The skin review policy uses 0°, 90°, 180°, and 270° rotations. See the [API reference](docs/API_REFERENCE.md) for supported inputs and response formats.
 
-## License
+## Research evaluation
 
-MIT. Copyright 2026 kusan-139. The datasets have their own usage terms.
+Experiments compare candidates with the retained model on the same cases. Validation selects candidates, and a separate calibration split sets decision thresholds or probability temperatures. The saved test comparisons are historical replays of previously inspected cohorts.
+
+| Reference | What it covers |
+| --- | --- |
+| [Dataset guide](docs/DATASET_GUIDE.md) | Source datasets, split roles, overlap checks, and file layout |
+| [Four-task evaluation](outputs/research-v2/DECISIONS.md) | Chest false alerts, melanoma review capacity, MRI lesion misses, and OCT calibration |
+| [Training-size comparison](outputs/training-size/20261212/RESULTS.md) | 1,024-example, 70/30, and 80/20 training comparisons |
+| [OCT specialist report](outputs/oct-pair-specialist/study-01/RESULTS.md) | DRUSEN-versus-CNV training and probability calibration on historical replay |
+| [Training and repair protocol](docs/REPAIR_PROTOCOL.md) | Preparation, training, calibration, and staged evaluation commands |
+
+The full local research workspace also contains resumable training runs, per-case artifacts, and the original split snapshot needed to rebuild historical MRI and skin manifests. Use the [reproduction guide](outputs/research-v2/REPRODUCTION.md) to identify the artifacts needed for each experiment.
+
+## Author and license
+
+**Kusan Chakraborty** · [GitHub profile](https://github.com/kusan-139)
+
+Copyright © 2026 Kusan Chakraborty. The project’s original software is available under the [MIT License](LICENSE). Third-party datasets retain their [source licenses and attribution requirements](https://github.com/kusan-139/AI-Powered-Medical-Image-Analysis/releases/tag/datasets-20261213).
