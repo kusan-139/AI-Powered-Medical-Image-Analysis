@@ -83,6 +83,16 @@
                   <button type="button" class="button primary" id="run-analysis">Run analysis <span aria-hidden="true">→</span></button>
                   <button type="button" class="button secondary" id="use-example">Use example</button>
                 </div>
+                {% if offline %}
+                <button type="button" class="button compare-button" id="compare-models" aria-controls="comparison" disabled>
+                  <svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" aria-hidden="true">
+                    <rect x="1" y="2" width="4" height="12" rx="1"/><rect x="7" y="2" width="4" height="12" rx="1"/><rect x="13" y="2" width="4" height="12" rx="1"/>
+                  </svg>
+                  Compare models
+                </button>
+                {% else %}
+                <p class="score-note">For <strong>Compare models</strong>, launch the dashboard with <code>--offline</code>.</p>
+                {% endif %}
                 <p class="notice" id="analysis-status" role="status" hidden></p>
               </div>
             </article>
@@ -105,6 +115,23 @@
         </div>
       </section>
 
+      {% if offline %}
+      <section id="comparison" aria-labelledby="comparison-title" hidden tabindex="-1">
+        <div class="section-heading">
+          <div><h2 id="comparison-title">Model comparison</h2><p id="comparison-context"></p></div>
+          <button type="button" class="button secondary" id="close-comparison">Close comparison</button>
+        </div>
+        <div class="comparison-grid" id="comparison-cards"></div>
+        <p class="comparison-footnote" id="comparison-note"></p>
+      </section>
+      <dialog id="compare-zoom" aria-labelledby="zoom-title">
+        <header class="panel-header">
+          <h3 id="zoom-title"></h3>
+          <form method="dialog"><button class="button secondary">Close</button></form>
+        </header>
+        <img id="zoom-image" alt="">
+      </dialog>
+      {% endif %}
       <section id="evaluation" class="evaluation" aria-labelledby="evaluation-title">
         <div class="section-heading">
           <div><h2 id="evaluation-title">Model evaluation</h2><p id="evaluation-context" role="status">Loading held-out results…</p></div>

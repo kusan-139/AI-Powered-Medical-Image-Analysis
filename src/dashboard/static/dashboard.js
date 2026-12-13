@@ -20,6 +20,7 @@ const previousExamples = {};
 let loadingMessageTimer;
 let trainingHistory;
 let octReviewed = false;
+let analyzing = false;
 
 async function requestJson(url, options) {
   const response = await fetch(url, options);
@@ -78,7 +79,7 @@ function showModel() {
     pneumonia: 'Pneumonia alert at probability ≥ ' + p.threshold?.toFixed(6) + ' (98% calibration sensitivity target).',
     skin: 'Review ordinary melanoma calls or a four-rotation mean ≥ ' + p.threshold?.toFixed(6) + ' (0°, 90°, 180°, 270°).',
     brain: 'Mask threshold ≥ ' + p.threshold + '.',
-    oct: spec.reason
+    oct: spec.reason + (offline ? ' Compare models is available with the local OCT archive.' : '')
   }[task];
   const published = task === 'pneumonia' ? ' This session uses EfficientNet-B2 at 0.50.' :
     task === 'skin' ? ' This session uses ordinary classification.' : '';
@@ -86,6 +87,7 @@ function showModel() {
 }
 
 function clearResult() {
+  clearComparison();
   outputUrl = undefined;
   setAnalysisPending(false);
   showModel();
@@ -100,6 +102,8 @@ function clearResult() {
 }
 
 function setAnalysisPending(pending) {
+  analyzing = pending;
+  if (offline) $('compare-models').disabled = pending || !imageFile;
   const awaitingReview = task === 'oct' && !octReviewed;
   $('run-analysis').disabled = pending || !imageFile || awaitingReview;
   const output = $('output-view');
@@ -148,6 +152,100 @@ async function loadExample() {
     if (version !== imageVersion) return;
     $('viewer-empty').textContent = 'Choose an image to begin.';
     setNotice(error.message, true);
+  }
+}
+
+function clearComparison() {
+  if (!offline) return;
+  $('comparison').hidden = true;
+  $('comparison-cards').replaceChildren();
+  $('compare-zoom').close();
+  $('zoom-image').removeAttribute('src');
+}
+
+function comparisonCard(row) {
+  const section = document.createElement('article');
+  section.className = 'panel comparison-card';
+  const header = document.createElement('header');
+  header.className = 'panel-header';
+  const names = document.createElement('div');
+  const mask = row.task === 'brain';
+  const layer = mask ? 'Binary mask' : 'Grad-CAM · ' + row.class;
+  const description = row.cam_target === 'Specialist margin' ? layer + ' · pair margin' : layer;
+  names.append(cell('h3', row.name), cell('p', description));
+  header.append(names);
+  const image = new Image();
+  image.src = 'data:image/png;base64,' + (mask ? row.mask_b64 : row.gradcam_b64);
+  image.alt = row.name + ' · ' + description;
+  const visual = document.createElement('button');
+  visual.type = 'button';
+  visual.className = 'compare-visual';
+  visual.append(image, cell('span', 'Enlarge ↗'));
+  visual.addEventListener('click', () => {
+    $('zoom-title').textContent = image.alt;
+    $('zoom-image').src = image.src;
+    $('zoom-image').alt = image.alt;
+    $('compare-zoom').showModal();
+  });
+  const details = document.createElement('div');
+  details.className = 'compare-readout';
+  const decision = (value, yes, no) => cell('p', value ? yes : no, value ? 'decision flag' : 'decision');
+  if (mask) {
+    details.append(cell('strong', percent(row.foreground_fraction) + ' coverage'),
+      cell('p', row.foreground_fraction ? 'Foreground predicted' : 'Empty mask', 'decision'),
+      cell('p', 'Mean foreground score · ' + percent(row.mean_foreground_score)));
+  } else {
+    details.append(cell('strong', row.class + ' · ' + percent(row.confidence)));
+    if (row.task === 'pneumonia') {
+      details.append(decision(row.pneumonia_alert, 'Pneumonia alert', 'No alert'),
+        cell('p', 'Pneumonia score ' + percent(row.probabilities[1], 4) + ' · Alert at ≥ ' + percent(row.policy.threshold, 4)));
+    } else if (row.task === 'skin') {
+      details.append(decision(row.melanoma_review, 'Refer for review', 'No review flag'),
+        cell('p', 'Melanoma mean ' + percent(row.rotation_mean) + ' · Review at ≥ ' + percent(row.policy.threshold)));
+    } else {
+      details.append(cell('p', 'DRUSEN score · ' + percent(row.probabilities[2]), 'decision'),
+        cell('p', 'Offline only · Withheld from release'));
+    }
+    if (!row.has_activation) details.append(cell('p', 'No positive activation. Showing the source image.'));
+  }
+  section.append(header, visual, details);
+  return section;
+}
+
+async function compareModels() {
+  if (!imageFile || $('compare-models').disabled) return;
+  const version = ++imageVersion;
+  const body = new FormData();
+  body.append('file', imageFile);
+  body.append('task', task);
+  clearComparison();
+  setAnalysisPending(true);
+  $('viewer-loading-title').textContent = 'Comparing three models';
+  $('viewer-loading-message').textContent = 'Processing the same image with each checkpoint.';
+  setNotice('');
+  try {
+    const data = await requestJson('/api/compare', {method: 'POST', body});
+    if (version !== imageVersion) return;
+    if (data.task !== task || data.results.length !== 3) throw new Error('Incomplete comparison.');
+    const cards = data.results.map(comparisonCard);
+    await Promise.all(cards.map(card => card.querySelector('img').decode()));
+    if (version !== imageVersion) return;
+    $('comparison-cards').replaceChildren(...cards);
+    $('comparison-context').textContent = tasks[task].name + ' · Same input · Three independent outputs · Offline research';
+    $('comparison-note').textContent = {
+      pneumonia: 'Heatmaps explain the ordinary class. Alerts use each model’s own threshold fitted for 98% calibration sensitivity.',
+      skin: 'Heatmaps explain the upright class. Review includes every ordinary melanoma call plus scores meeting the four-rotation threshold.',
+      brain: 'White pixels show predicted foreground at a 0.50 threshold. Coverage describes this slice only.',
+      oct: 'Local research only. OCT remains withheld. For routed CNV and DRUSEN calls, the specialist heatmap explains the pair decision margin.'
+    }[task];
+    $('comparison').hidden = false;
+    $('comparison-cards').scrollLeft = 0;
+    $('comparison').focus({preventScroll: true});
+    $('comparison').scrollIntoView({block: 'start', behavior: 'instant'});
+  } catch (error) {
+    if (version === imageVersion) setNotice(error.message, true);
+  } finally {
+    if (version === imageVersion) setAnalysisPending(false);
   }
 }
 
@@ -330,7 +428,7 @@ async function refreshEvaluation() {
   if (version !== evaluationVersion) return;
   if (selected === 'oct') {
     octReviewed = report.status === 'fulfilled';
-    setAnalysisPending(false);
+    if (!analyzing) setAnalysisPending(false);
     $('output-empty').lastElementChild.textContent = octReviewed
       ? 'Run analysis to see the prediction and its Grad-CAM visualization.'
       : 'OCT predictions require a reviewed checkpoint and its matching calibration report.';
@@ -473,6 +571,13 @@ $('output-view').addEventListener('click', () => {
 });
 $('use-example').addEventListener('click', loadExample);
 $('run-analysis').addEventListener('click', analyze);
+if (offline) {
+  $('compare-models').addEventListener('click', compareModels);
+  $('close-comparison').addEventListener('click', () => {
+    clearComparison();
+    $('compare-models').focus();
+  });
+}
 $('refresh-evaluation').addEventListener('click', refreshEvaluation);
 new ResizeObserver(drawTrainingChart).observe($('history-chart'));
 

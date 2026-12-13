@@ -130,6 +130,39 @@ def create_app(*, offline=False) -> Flask:
             app.logger.exception("Prediction failed for %s", task)
             return jsonify(error="Prediction failed. See the server log for details."), 500
 
+    if offline:
+        @app.post("/api/compare")
+        def compare_models():
+            from preprocessing.image_io import read_image
+            from preprocessing.preprocess import validate_image
+            from inference.comparison import compare
+
+            if (request.remote_addr not in {'127.0.0.1', '::1'} or
+                    request.headers.get('Origin') not in (None, request.host_url.rstrip('/'))):
+                return jsonify(error='Comparison is restricted to the local dashboard.'), 403
+            task = request.form.get('task')
+            file = request.files.get('file')
+            if task not in TASKS or file is None:
+                return jsonify(error='Choose a supported task and supply one image.'), 400
+            try:
+                image = read_image(file.read(), file.filename or '')
+                validate_image(image,task,quality=True)
+            except ValueError as error:
+                return jsonify(error=str(error)), 400
+            except RuntimeError as error:
+                return jsonify(error=str(error)), 503
+            try:
+                response = jsonify(compare(task,image))
+                response.cache_control.no_store = True
+                return response
+            except FileNotFoundError:
+                message = ('Offline OCT comparison requires the local research weights. They are withheld from GitHub.'
+                           if task=='oct' else 'The comparison requires all three model files and the restored dataset manifests.')
+                return jsonify(error=message), 503
+            except (ValueError, OSError, RuntimeError):
+                app.logger.exception('Offline comparison unavailable for %s',task)
+                return jsonify(error='Model verification or inference failed. Check the local research files.'), 503
+
     @app.route("/api/datasets")
     def datasets():
         """Return dataset info used in this project."""

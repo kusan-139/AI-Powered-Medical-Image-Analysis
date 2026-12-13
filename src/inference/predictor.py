@@ -38,11 +38,15 @@ class Predictor:
             self.model, self.config, self.selection = load_selected(task, self.device)
         else:
             self.model, self.config = load_model(task, path, self.device, require_published=True)
+        self._configure()
+
+    def _configure(self):
+        task = self.task
         self.img_size = tuple(self.config.get("input_size", (256, 256) if task == "brain" else (224, 224)))
         self.class_names = self.config.get("class_names", CLASS_MAPS[task])
         self.threshold = self.config.get("threshold", 0.5)
         if self.selection:
-            self.threshold = self.selection['policy']['threshold']
+            self.threshold = self.selection['policy'].get('threshold')
 
     def predict(self, image_path: str, generate_gradcam: bool = True) -> dict:
         path = Path(image_path)
@@ -57,11 +61,23 @@ class Predictor:
             self.add_gradcam(image, result, Path("outputs/gradcam") / f"{path.stem}_gradcam.png")
         return result
 
+    def _study_batch(self, tensor):
+        # cuDNN selects different kernels at N=1. Match the archived classifier
+        # replay shapes with identical copies and read only row zero, never average.
+        if self.selection and self.task != 'brain' and tensor.is_cuda:
+            return tensor.repeat(16 if self.task == 'pneumonia' else 8, 1, 1, 1)
+        return tensor
+
     def predict_image(self, image: np.ndarray) -> dict:
         validate_image(image, self.task, quality=True)
         tensor = self._preprocess(image)
         with torch.inference_mode():
-            outputs = self.model(tensor).float()
+            outputs = self.model(self._study_batch(tensor))[:1].float()
+        return self._format_prediction(image, tensor, outputs)
+
+    def _format_prediction(self, image, tensor, outputs):
+        with torch.inference_mode():
+            outputs = outputs.detach()
             if not torch.isfinite(outputs).all():
                 raise ValueError("The model returned non-finite predictions.")
             if self.task == "brain":
@@ -93,7 +109,7 @@ class Predictor:
                     scores = [probs[idx]]
                     for angle in rule['rotations_degrees'][1:]:
                         rotated = tensor.rot90(angle // 90, (-2,-1)).contiguous()
-                        z = self.model(rotated).float().cpu().numpy()
+                        z = self.model(self._study_batch(rotated))[:1].float().cpu().numpy()
                         if not np.isfinite(z).all():
                             raise ValueError("Non-finite rotated prediction")
                         scores.append(class_probabilities(z, rule['temperature'])[0,idx])

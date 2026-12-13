@@ -46,6 +46,11 @@ def load_model(task,path,device,require_calibration=True,require_published=False
             raise ValueError('OCT checkpoint changed during release verification')
         source = BytesIO(blob)
     checkpoint=torch.load(source,map_location='cpu',weights_only=True)
+    return model_from_checkpoint(task,checkpoint,device,require_calibration,require_published)
+
+
+def model_from_checkpoint(task,checkpoint,device,require_calibration=True,require_published=False):
+    """Build from an already verified, deserialized checkpoint."""
     cfg=validate_config(task,checkpoint,require_calibration)
     if require_published and task != 'oct' and checkpoint.get('evaluation_status')!='evaluated_internal_test':
         raise ValueError('Model is not published by the repaired calibration/evaluation pipeline')

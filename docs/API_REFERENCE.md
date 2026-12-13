@@ -1,6 +1,6 @@
 # Dashboard API
 
-Launch with `python main.py --mode dashboard --offline` for the selected research models or `python main.py --mode dashboard` for the published profile. Tasks are `pneumonia`, `skin`, `brain`, and `oct`. Chest X-ray uses the v2 source manifest. OCT predictions remain withheld.
+Launch with `python main.py --mode dashboard --offline` for the selected research models or `python main.py --mode dashboard` for the published profile. Tasks are `pneumonia`, `skin`, `brain`, and `oct`. Chest X-ray uses the v2 source manifest. OCT is restricted to local comparison with the original research weights.
 
 | Method and path | Result |
 | --- | --- |
@@ -20,6 +20,20 @@ Errors return an `error` field. Invalid tasks and unreadable images return 400. 
 curl.exe -F "task=pneumonia" -F "file=@path/to/chest-image.jpeg" http://127.0.0.1:5000/api/predict
 ```
 
+
+## Offline comparison
+
+`POST /api/compare` accepts multipart fields `task` and `file` in offline mode only. Use the local dashboard or a loopback client. Browser requests must come from the dashboard origin. The published profile returns 404. The existing 16 MB request limit and image quality checks apply.
+
+```powershell
+curl.exe -F "task=pneumonia" -F "file=@path/to/chest-image.jpeg" http://127.0.0.1:5000/api/compare
+```
+
+The response contains `task`, `status` set to `offline_only`, and exactly three `results` in [manifest order](../models/research/comparison.json). Each includes the model name, checkpoint hash, operating policy and its own output. Classification returns `class`, `confidence`, `probabilities`, `gradcam_b64`, `cam_target` and `has_activation`. A heatmap without positive activation displays the original image. Skin adds the rotation mean and review flag. Chest adds the alert flag. MRI returns `mask_b64`, `foreground_fraction` and `mean_foreground_score`. Images are PNGs mapped to the input geometry. Comparison responses use `Cache-Control: no-store`.
+
+On CUDA, offline single-image classification and comparison use repeated copies of the input to match the study’s inference batch shapes (16 chest, 8 skin and OCT). Only the first output is used. This limits score drift from batch-dependent GPU kernels. Skin still averages the four distinct orientations within each model.
+
+Missing or mismatched weights return 503 for the whole comparison. OCT requires both DenseNet checkpoints, the fine-tuned B0 weights and the specialist head from the local archive. The specialist applies the frozen offset and routes CNV/DRUSEN calls through its calibrated pair classifier. OCT remains unavailable through `/api/predict` and `/api/evaluate/oct`.
 
 ## Selected research profile
 
