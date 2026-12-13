@@ -1,6 +1,6 @@
 # Dashboard API
 
-Launch with `python main.py --mode dashboard`. Tasks are `pneumonia`, `skin`, `brain`, and `oct`. Chest X-ray uses the v2 source manifest and OCT uses its own four-class model.
+Launch with `python main.py --mode dashboard --offline` for the selected research models or `python main.py --mode dashboard` for the published profile. Tasks are `pneumonia`, `skin`, `brain`, and `oct`. Chest X-ray uses the v2 source manifest. OCT predictions remain withheld.
 
 | Method and path | Result |
 | --- | --- |
@@ -20,6 +20,16 @@ Errors return an `error` field. Invalid tasks and unreadable images return 400. 
 curl.exe -F "task=pneumonia" -F "file=@path/to/chest-image.jpeg" http://127.0.0.1:5000/api/predict
 ```
 
+
+## Selected research profile
+
+Run `python main.py --mode dashboard --offline` for the localhost-only research interface. The profile is fixed at server startup. A request cannot switch checkpoints. The default server continues to use the published research checkpoints.
+
+- `GET /api/status` includes `offline`. In offline mode `GET /api/models` includes the backbone, parameter count, input size, status and available policy. The [selection manifest](../models/research/selection.json) supplies exact values.
+- `POST /api/predict` returns the ordinary classifier output, `checkpoint_sha256`, `status` and `policy`. Chest uses DenseNet-201 and adds `pneumonia_alert` from the calibrated positive probability at the inclusive threshold. A Pneumonia argmax can be below the alert threshold. Grad-CAM targets the ordinary class.
+- Skin uses EfficientNet-B1. Its `rotation_mean` averages the melanoma scores for 0°, 90°, 180° and 270°. A positive ordinary call or a mean at or above the threshold sets the single `melanoma_review` flag. MRI uses a ResNet-34 U-Net with a 0.50 cutoff.
+- `GET /api/evaluate/pneumonia` and `GET /api/evaluate/skin` expose ordinary metrics and a separate `operating` object for the historical alert or review counts. The chest dashboard matrix uses alert decisions. Skin shows the seven ordinary classes.
+- The OCT research candidate remains withheld. Its weights are excluded from GitHub. Eligible OCT requests return HTTP 503 for prediction and 404 for evaluation. Model availability is false.
 
 ## Repair-v3 changes
 

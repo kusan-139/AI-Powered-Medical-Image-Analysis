@@ -74,6 +74,11 @@ h1 { font: 48px/1.04 var(--heading); letter-spacing: -.045em; }
 .task-switch strong, .task-switch span { display: block; }
 .task-switch strong { font-size: 14px; }
 .task-switch span { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.model-spec { margin: -6px 0 18px; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-size: 13px; }
+.model-spec div { display: flex; flex-wrap: wrap; gap: 3px 16px; align-items: baseline; }
+.model-spec span { font: 12px/1.5 var(--mono); }
+.model-spec p { margin: 4px 0 0; line-height: 1.5; }
+#policy-result { color: var(--accent); font-size: 13px; margin: 6px 0; font-weight: 600; }
 .analysis-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 18px; align-items: stretch; }
 .viewer { display: flex; flex-direction: column; }
 .panel { border: 1px solid var(--line); background: var(--paper); border-radius: 6px; min-width: 0; }

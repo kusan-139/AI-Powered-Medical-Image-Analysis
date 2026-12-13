@@ -1,0 +1,41 @@
+{
+  "checkpoint_sha256": "0260d2628aeb65416c7324fd6989e13bc3954a512a94da03b4875d57f8f9538a",
+  "conventions": "Binary masks threshold 0.5; both empty Dice/IoU=1; one empty=0. Patient score aggregates all slices before overlap. No lesion matching metric.",
+  "dice": 0.8346933345730286,
+  "dice_foreground": 0.7455552816389123,
+  "evaluation_population": "Repaired internal test; original test previously inspected. Not untouched external validation.",
+  "independent_unit": "participant",
+  "iou": 0.802592899564736,
+  "iou_foreground": 0.645575801769334,
+  "limitations": [
+    "No external validation",
+    "Dataset acquisition and population bias remain",
+    "Probability is not diagnostic certainty"
+  ],
+  "manifest_sha256": "5d9efbb9c7031d0ac76e3ee69493fd1481d19ba7514ba4a5cb5caca880c29d37",
+  "n_foreground_samples": 192,
+  "n_samples": 598,
+  "negative_slice_false_positive_pixel_fraction": 0.0006996868866417796,
+  "negative_slices": 406,
+  "negative_slices_with_false_positive": 50,
+  "patient_dice": 0.7675080496987833,
+  "patient_dice_interval": {
+    "groups": 17,
+    "lower": 0.6979885649109605,
+    "method": "95% percentile group bootstrap",
+    "replicates": 300,
+    "upper": 0.8348517854909614
+  },
+  "patient_iou": 0.6498861903084834,
+  "pipeline_version": "repair-v3",
+  "pixel_accuracy": 0.996224393812709,
+  "positive_slices_empty_prediction": 8,
+  "task": "brain",
+  "training_status": {
+    "best_epoch": 17,
+    "best_metric": 0.7642886394622737,
+    "last_complete_epoch": 25,
+    "primary_metric": "patient_dice",
+    "status": "validation early stopping"
+  }
+}

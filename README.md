@@ -6,20 +6,20 @@ Built by **[Kusan Chakraborty](https://github.com/kusan-139)**. The Flask dashbo
 
 [Quick start](#quick-start) · [Dataset downloads](data/README.md) · [Research results](#research-evaluation) · [MIT License](LICENSE)
 
+## Selected research models
+
+| Task and dataset | Selected model | Parameters | Input | Operating policy |
+| --- | --- | ---: | --- | --- |
+| Chest X-ray · Kermany v2 | **DenseNet-201** | 19,078,017 | 224 × 224 | Alert at calibrated pneumonia probability ≥ 0.993972299 |
+| Dermoscopy · HAM10000 | **EfficientNet-B1** | 7,173,671 | 224 × 224 | Retain ordinary melanoma calls and review four-rotation means ≥ 0.134863784 |
+| Brain MRI · LGG | **U-Net / ResNet-34** | 24,436,369 | 256 × 256 | Foreground at sigmoid score ≥ 0.50 |
+| Retinal OCT · Kermany | **DenseNet-201** | 19,079,556 | 224 × 224 | **Withheld.** DRUSEN recall was 70.13% against an 80% minimum |
+
+The [selection manifest](models/research/selection.json) pins checkpoint hashes, full-precision thresholds, and probability temperatures. The [DenseNet comparison](outputs/densenet-201/study-01/README.md) explains the trade-offs. Independent validation remains pending. Use these models for research only.
+
 ![MedImage Lab dashboard showing a chest X-ray Grad-CAM heatmap and the calibrated model output](docs/screenshots/chest-xray-gradcam.png)
 
-*Chest X-ray example by Kermany, Zhang, and Goldbaum. The dashboard shows a Grad-CAM heatmap alongside the model’s calibrated score. [Source dataset](https://doi.org/10.17632/rscbjbr9sj.3)*
-
-## Supported tasks
-
-| Task | Dataset | Model | What you can inspect |
-| --- | --- | --- | --- |
-| Chest X-ray | Kermany Chest X-Ray v2 | EfficientNet-B2 | Normal or pneumonia classification and a Grad-CAM heatmap |
-| Dermoscopy | HAM10000 | EfficientNet-B1 | Seven-class lesion classification. Offline inference also provides a four-rotation melanoma review decision. |
-| Brain MRI | LGG MRI Segmentation | U-Net with a ResNet-34 encoder | Predicted lesion mask for a single MRI slice |
-| Retinal OCT | Kermany retinal OCT | EfficientNet-B0 | Offline research on CNV, DME, DRUSEN, and NORMAL. Dashboard predictions remain withheld pending release review. |
-
-The models support research experiments on compatible source images. Independent clinical validation remains pending.
+*Earlier published-mode dashboard with EfficientNet-B2. Chest X-ray example by Kermany, Zhang, and Goldbaum. [Source dataset](https://doi.org/10.17632/rscbjbr9sj.3)*
 
 ## Quick start
 
@@ -43,11 +43,13 @@ python -m pip install -r requirements.txt
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Restore-Datasets.ps1
 ```
 
-**3. Start the dashboard.** Open [127.0.0.1:5000](http://127.0.0.1:5000) in your browser. Choose a task, select **Use example** or upload a compatible source image, then select **Run analysis**.
+**3. Start the selected research dashboard.** Open [127.0.0.1:5000](http://127.0.0.1:5000) in your browser. Choose a task, select **Use example** or upload a compatible source image, then select **Run analysis**.
 
 ```powershell
-python main.py --mode dashboard
+python main.py --mode dashboard --offline
 ```
+
+The offline dashboard binds to localhost. It shows the active model, input size, parameter count and policy. Chest and skin display the ordinary class separately from the alert or review decision. To reproduce the earlier published research interface, omit `--offline`. That mode still uses EfficientNet-B2 at 0.50 for chest, ordinary EfficientNet-B1 for skin and the same MRI model. OCT prediction is disabled in both modes. Its candidate weights remain local.
 
 ![Brain MRI dashboard showing a binary lesion mask and its foreground coverage](docs/screenshots/brain-mri-mask.png)
 
@@ -56,17 +58,27 @@ python main.py --mode dashboard
 ## Command-line workflow
 
 ```powershell
-python main.py --mode predict --task pneumonia --image path/to/chest-image.jpeg
+python main.py --mode predict --offline --task pneumonia --image path/to/chest-image.jpeg
 python main.py --mode predict --offline --task skin --image path/to/lesion.jpg
+python main.py --mode predict --offline --task brain --image path/to/slice.tif
 python main.py --mode evaluate --task all
 python -m unittest discover -s tests -v
 ```
 
-The standard CLI and dashboard load the saved inference checkpoints in `models/saved/`. Offline evaluation checks the selected checkpoint and operating policy against the [decision manifest](outputs/training-size/dynamic/decisions.json). The skin review policy uses 0°, 90°, 180°, and 270° rotations. See the [API reference](docs/API_REFERENCE.md) for supported inputs and response formats.
+Evaluation uses the selected research profile by default. Offline prediction and evaluation verify the checkpoint and dataset manifest before scoring. The skin policy averages calibrated melanoma probabilities across 0°, 90°, 180°, and 270° and counts each lesion once. The [training-size decisions](outputs/training-size/dynamic/decisions.json) remain available for the earlier experiment. See the [API reference](docs/API_REFERENCE.md) for supported inputs and response formats.
 
 ## Research evaluation
 
 Experiments compare candidates with the retained model on the same cases. Validation selects candidates, and a separate calibration split sets decision thresholds or probability temperatures. The saved test comparisons are historical replays of previously inspected cohorts.
+
+| Single-seed historical replay | Selected result | Important limitation |
+| --- | --- | --- |
+| [Chest X-ray](outputs/densenet-201/study-01/pneumonia/RESULTS.md) | 93.88% alert accuracy, 99.48% sensitivity, 84.62% specificity | 36 false alerts among 234 normals. 554 of 621 images overlap an earlier test. |
+| [Dermoscopy](outputs/densenet-201/study-01/skin/RESULTS.md) | 77/92 melanomas referred, 165 total reviews | 88 false reviews among 1,025 non-melanomas. 15 melanomas missed. |
+| [Brain MRI](outputs/densenet-201/study-01/brain/RESULTS.md) | 76.75% mean patient Dice, 19/19 components overlapped | All 17 scans were tumor-positive. Eight positive slices had empty predictions. |
+| [Retinal OCT](outputs/densenet-201/study-01/oct/RESULTS.md) | 92.21% accuracy, 3.71% calibration error | 162/231 DRUSEN cases detected. The earlier B0 specialist detected 177. Both fall short of 185. |
+
+The DenseNet-201 classifiers used ImageNet initialization, a 512-unit head, AdamW, batch size 16, backbone learning rate 0.00002 and head learning rate 0.0001. Validation selected chest epoch 19 and OCT epoch 5. Positive scalar temperatures were 2.011758 for chest, 4.112156 for the retained skin model and 2.032134 for the withheld OCT candidate. See the [study protocol](outputs/densenet-201/study-01/PROTOCOL.md) for training details.
 
 | Reference | What it covers |
 | --- | --- |

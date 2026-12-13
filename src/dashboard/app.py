@@ -23,7 +23,8 @@ def sample_filename(path: Path) -> str:
     return path.with_suffix(".png").name if path.suffix.lower() == ".tif" else path.name
 
 
-def create_app() -> Flask:
+def create_app(*, offline=False) -> Flask:
+    from inference.selection import selection, verified_entry
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
@@ -33,7 +34,9 @@ def create_app() -> Flask:
 
     @app.route("/")
     def index():
-        return render_template("index.html")
+        profiles = {task:{k:entry[k] for k in ('name','input_size','parameters','policy','reason')}
+                    for task,entry in selection()['tasks'].items()}
+        return render_template("index.html", offline=offline, profiles=profiles)
 
     @app.route("/api/status")
     def status():
@@ -44,11 +47,11 @@ def create_app() -> Flask:
             gpu.update(name=torch.cuda.get_device_name(), cuda_version=torch.version.cuda,
                        vram_gb=round(torch.cuda.get_device_properties(0).total_memory / 1024**3, 1))
         return jsonify(status="online", version="2.0.0", framework="PyTorch", tasks=TASKS,
-                       gpu=gpu, trained_models=_get_trained_models())
+                       gpu=gpu, offline=offline, trained_models=_get_trained_models(offline))
 
     @app.route("/api/models")
     def models_info():
-        return jsonify(_get_trained_models())
+        return jsonify(_get_trained_models(offline))
 
     @app.get("/api/sample/<task>")
     def sample(task):
@@ -107,9 +110,12 @@ def create_app() -> Flask:
         except RuntimeError as error:
             return jsonify(error=str(error)), 503
         try:
-            predictor = Predictor(task, MODEL_DIR / f"{task}_best.pt")
+            predictor = Predictor(task, offline=True) if offline else Predictor(task, MODEL_DIR / f"{task}_best.pt")
             result = predictor.predict_image(image)
             result["model"] = predictor.config.get("backbone", task)
+            if offline:
+                result.update(status='offline_only', checkpoint_sha256=predictor.selection['sha256'],
+                              policy=predictor.selection['policy'])
             if task == "brain":
                 result["mask_b64"] = base64.b64encode(encode_mask(result.pop("mask"))).decode("ascii")
             else:
@@ -173,6 +179,17 @@ def create_app() -> Flask:
 
     @app.route("/api/evaluate/<task>")
     def evaluate(task):
+        if offline and task in TASKS:
+            try:
+                entry = verified_entry(task)
+            except (OSError, ValueError) as error:
+                return jsonify(error=str(error)), 404
+            if task in ('pneumonia','skin'):
+                return jsonify(**entry['ordinary'], task=task, n_samples=entry['n_samples'],
+                               checkpoint_sha256=entry['sha256'], manifest_sha256=entry['manifest_sha256'],
+                               evaluation_population='Historical replay', model=entry['backbone'],
+                               training_status=dict(status='validation early stopping'),
+                               policy=entry['policy'], operating=entry['operating'])
         if task == 'oct':
             from evaluation.oct_release import reviewed_report
             try:
@@ -211,6 +228,13 @@ def create_app() -> Flask:
     def history(task):
         if task not in TASKS:
             return jsonify(error="Unknown task."), 400
+        if offline:
+            try:
+                entry = verified_entry(task)
+            except (OSError, ValueError) as error:
+                return jsonify(error=str(error)), 404
+            if task == 'pneumonia':
+                return jsonify(entry['history'])
         metadata = _read_json(MODEL_DIR / f"{task}_model.json") or {}
         if metadata.get("pipeline_version") != "repair-v3":
             return jsonify(error="Legacy training history is superseded."), 404
@@ -237,12 +261,25 @@ def _read_json(path):
         return None
 
 
-def _get_trained_models():
+def _get_trained_models(offline=False):
     from models.checkpoint import checkpoint_digest
     from data.manifests import load_manifest_audit
 
     models = {}
     for task in TASKS:
+        if offline:
+            from inference.selection import selection, verified_entry
+            entry = selection()['tasks'][task]
+            try:
+                verified_entry(task)
+                ready, reason = True, 'validation early stopping'
+            except (OSError, ValueError) as error:
+                ready, reason = False, str(error)
+            models[task] = dict(trained=ready, training_status=reason, status=entry['status'],
+                                checkpoint_present=ready, backbone=entry['backbone'], best_metric=None,
+                                parameters=entry['parameters'], input_size=entry['input_size'],
+                                policy=entry['policy'] if ready else None)
+            continue
         path = MODEL_DIR / f"{task}_best.pt"
         metadata = _read_json(MODEL_DIR / f"{task}_model.json") or {}
         present = path.is_file()

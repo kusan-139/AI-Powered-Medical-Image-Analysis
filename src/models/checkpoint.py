@@ -25,8 +25,17 @@ def validate_config(task,checkpoint,require_calibration=True):
             raise ValueError('Calibration was fitted to a different source checkpoint')
     return cfg
 
-def load_model(task,path,device,require_calibration=True,require_published=False):
+def load_model(task,path,device,require_calibration=True,require_published=False,*,expected_sha256=None):
     source = Path(path)
+    if expected_sha256 is not None:
+        import hashlib
+        from io import BytesIO
+        if require_published and task == 'oct':
+            raise ValueError('OCT requires the reviewed publication path')
+        blob = source.read_bytes()
+        if hashlib.sha256(blob).hexdigest() != expected_sha256:
+            raise ValueError('Selected checkpoint digest mismatch')
+        source = BytesIO(blob)
     if require_published and task == 'oct':
         import hashlib
         from io import BytesIO

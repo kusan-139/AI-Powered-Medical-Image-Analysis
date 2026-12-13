@@ -1,10 +1,11 @@
 const $ = id => document.getElementById(id);
+const {offline, profiles} = JSON.parse($('selection').textContent);
 
 const tasks = {
   pneumonia: {name: 'Chest X-ray', model: 'EfficientNet-B2', layer: 'Grad-CAM', classes: ['Normal', 'Pneumonia']},
-  oct: {name: 'Retinal OCT', model: 'EfficientNet-B0', layer: 'Grad-CAM', classes: ['CNV', 'DME', 'DRUSEN', 'NORMAL']},
+  oct: {name: 'Retinal OCT', model: 'Withheld', layer: 'Grad-CAM', classes: ['CNV', 'DME', 'DRUSEN', 'NORMAL']},
   skin: {name: 'Dermoscopy', model: 'EfficientNet-B1', layer: 'Grad-CAM', classes: ['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc']},
-  brain: {name: 'Brain MRI', model: 'U-Net / ResNet34', layer: 'Mask'},
+  brain: {name: 'Brain MRI', model: 'U-Net / ResNet-34', layer: 'Mask'},
 };
 const numeric = new Intl.NumberFormat('en');
 const percent = (value, digits = 2) => Number.isFinite(value) ? (100 * value).toFixed(digits) + '%' : '—';
@@ -63,10 +64,31 @@ function showLayer(layer) {
   image.src = wantedUrl;
 }
 
+function showModel() {
+  const spec = profiles[task];
+  const p = spec.policy;
+  const active = offline && task !== 'oct' ? spec.name : tasks[task].model;
+  $('output-context').textContent = (task === 'brain' ? 'Segmentation' : 'Classification') + ' · ' + active;
+  $('model-name').textContent = (task === 'oct' ? 'Withheld candidate' : offline ? 'Offline research' : 'Offline selection') + ' · ' + spec.name;
+  $('model-params').textContent = [
+    spec.input_size.join(' × ') + ' px', numeric.format(spec.parameters) + ' parameters',
+    p.temperature ? 'T = ' + decimal(p.temperature) : null
+  ].filter(Boolean).join(' · ');
+  const rule = {
+    pneumonia: 'Pneumonia alert at probability ≥ ' + p.threshold?.toFixed(6) + ' (98% calibration sensitivity target).',
+    skin: 'Review ordinary melanoma calls or a four-rotation mean ≥ ' + p.threshold?.toFixed(6) + ' (0°, 90°, 180°, 270°).',
+    brain: 'Mask threshold ≥ ' + p.threshold + '.',
+    oct: spec.reason
+  }[task];
+  const published = task === 'pneumonia' ? ' This session uses EfficientNet-B2 at 0.50.' :
+    task === 'skin' ? ' This session uses ordinary classification.' : '';
+  $('model-policy').textContent = rule + (offline ? '' : published);
+}
+
 function clearResult() {
   outputUrl = undefined;
   setAnalysisPending(false);
-  $('output-context').textContent = (task === 'brain' ? 'Segmentation' : 'Classification') + ' · ' + tasks[task].model;
+  showModel();
   $('output-result').hidden = true;
   $('output-empty').hidden = false;
   $('output-empty').lastElementChild.textContent = task === 'brain'
@@ -145,7 +167,14 @@ async function analyze() {
     $('prediction-label').textContent = segment
       ? (score === 0 ? 'No foreground predicted' : 'Segmentation complete')
       : data.class;
-    $('score-name').textContent = segment ? 'Mask coverage' : 'Calibrated model probability';
+    const policyResult = $('policy-result');
+    policyResult.hidden = !offline || segment;
+    if (typeof data.pneumonia_alert === 'boolean') {
+      policyResult.textContent = (data.pneumonia_alert ? 'Alert' : 'No alert') + ' · Pneumonia score ' + percent(data.probabilities[1], 4);
+    } else if (typeof data.melanoma_review === 'boolean') {
+      policyResult.textContent = (data.melanoma_review ? 'Refer for review' : 'No review flag') + ' · Rotation mean ' + percent(data.rotation_mean);
+    }
+    $('score-name').textContent = segment ? 'Mask coverage' : offline ? 'Ordinary class probability' : 'Calibrated model probability';
     $('score-value').textContent = percent(score);
     $('score-progress').value = score;
     $('mask-score').hidden = !segment || !Number.isFinite(data.mean_foreground_score);
@@ -317,7 +346,13 @@ async function refreshEvaluation() {
     const scores = selected === 'brain'
       ? [['Patient Dice', percent(data.patient_dice)], ['Lesion-slice Dice', percent(data.dice_foreground)], ['Lesion-slice IoU', percent(data.iou_foreground)], ['Empty on lesion slices', percent(data.positive_slices_empty_prediction / data.n_foreground_samples)]]
       : [['Accuracy', percent(data.accuracy)], ['Balanced accuracy', percent(data.balanced_accuracy)], ['Macro F1', percent(data.f1)], ['AUC-ROC', percent(data.auc_roc)], ['Calibration error · ECE', percent(data.calibration?.ece_10_equal_width_top_label)]];
-    if (selected === 'skin') {
+    if (data.operating && selected === 'pneumonia') {
+      const op = data.operating;
+      scores.splice(0, scores.length, ['Alert accuracy', percent(op.accuracy)], ['Sensitivity', percent(op.sensitivity)],
+        ['Specificity', percent(op.specificity)], ['False alerts', op.fp], ['Missed', op.fn], ['Ordinary accuracy', percent(data.accuracy)]);
+    } else if (data.operating && selected === 'skin') {
+      scores.splice(1, 0, ['Review sensitivity', percent(data.operating.sensitivity)], ['False per 100 non-melanomas', data.operating.false_per_100_negative.toFixed(2)]);
+    } else if (selected === 'skin') {
       scores.splice(1, 0, ['Melanoma sensitivity', percent(data.melanoma_sensitivity)]);
     }
     $('metrics').replaceChildren(...scores.map(([name, score]) => {
@@ -330,12 +365,17 @@ async function refreshEvaluation() {
       renderMaskOverlap(data);
       $('brain-evaluation').hidden = false;
     } else if (data.confusion_matrix) {
+      const alertPolicy = selected === 'pneumonia' && data.operating;
       const classes = tasks[selected].classes;
-      const rows = data.confusion_matrix.map((counts, index) => [
+      const matrix = alertPolicy ? [[alertPolicy.tn, alertPolicy.fp], [alertPolicy.fn, alertPolicy.tp]] : data.confusion_matrix;
+      const title = alertPolicy ? 'Alert decisions · 98% target' : data.operating ? 'Ordinary classification' : 'Confusion matrix';
+      $('matrix-title').textContent = title;
+      const rows = matrix.map((counts, index) => [
         cell('th', classes[index]),
         ...counts.map((count, col) => cell('td', numeric.format(count), col === index ? 'number matrix-hit' : 'number')),
       ]);
-      table($('matrix-table'), ['Actual', ...classes], rows, 'Confusion matrix');
+      const decisions = alertPolicy ? ['No alert', 'Alert'] : classes;
+      table($('matrix-table'), ['Actual', ...decisions], rows, title);
       $('matrix-panel').hidden = false;
     }
   } else {

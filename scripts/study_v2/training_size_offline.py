@@ -71,6 +71,48 @@ def classify_offline(task, models, cfg, part, policy):
     return apply_rule(task,z['effective'],policy,ordinary)
 
 
+@torch.inference_mode()
+def evaluate_selected(task):
+    """Replay the current research selection. Keep evaluate_task for archived size trials."""
+    from inference.selection import selection, load_selected
+    from finetune_networks import loader
+    study = selection()
+    entry = study['tasks'][task]
+    result = dict(task=task, status=entry['status'], evidence=study['evidence'], reason=entry['reason'])
+    if entry['status'] == 'withheld':
+        return result
+    torch.set_num_threads(4)
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    model, cfg, entry = load_selected(task, device)
+    policy = entry['policy']
+    rows = records(task, load_data(task), 'test')
+    if len(rows) != entry['n_samples']:
+        raise ValueError('Selected test population changed')
+    if task == 'brain':
+        scans = evaluate(volumes(model,cfg,rows,device), {'effective':('ordinary',policy['threshold'])})
+        metrics = summary(scans['effective'])
+    else:
+        part = subset(rows,task)
+        chunks = []
+        for images,_ in loader(task,part,cfg):
+            x = images.to(device)
+            views = [model(x.rot90(angle//90,(-2,-1)).contiguous())
+                     for angle in policy.get('rotations_degrees',[0])]
+            chunks.append(torch.stack(views,1).float().cpu().numpy())
+        z = np.concatenate(chunks)
+        if not np.isfinite(z).all():
+            raise ValueError('Nonfinite selection logits')
+        y = np.asarray(part['labels'])
+        p,flags = apply_rule(task,z,policy,np.zeros(len(y),bool))
+        metrics = classifier_metrics(y,p,cfg['class_names'])
+        metrics['operating'] = operating(y,4 if task=='skin' else 1,flags)
+        if task == 'pneumonia':
+            metrics['operating']['accuracy'] = float(np.mean(flags == y))
+    result.update(units=len(rows), metrics=metrics,
+                  loaded={k:entry[k] for k in ('name','checkpoint','sha256','parameters','policy')})
+    return result
+
+
 def evaluate_task(task, decisions_path=ACTIVE):
     study = read(decisions_path)
     entry = study['tasks'][task]

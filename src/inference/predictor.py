@@ -23,17 +23,26 @@ CLASS_MAPS = {
 
 
 class Predictor:
-    def __init__(self, task: str = "pneumonia", model_path=None):
+    def __init__(self, task: str = "pneumonia", model_path=None, *, offline=False):
         if task not in CLASS_MAPS:
             raise ValueError(f"Unknown task: {task}")
         self.task = task
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         torch.set_num_threads(4)
         path = Path(model_path or f"models/saved/{task}_best.pt")
-        self.model, self.config = load_model(task, path, self.device, require_published=True)
+        self.selection = None
+        if offline:
+            if model_path is not None:
+                raise ValueError("Offline inference uses the pinned selection")
+            from inference.selection import load_selected
+            self.model, self.config, self.selection = load_selected(task, self.device)
+        else:
+            self.model, self.config = load_model(task, path, self.device, require_published=True)
         self.img_size = tuple(self.config.get("input_size", (256, 256) if task == "brain" else (224, 224)))
         self.class_names = self.config.get("class_names", CLASS_MAPS[task])
         self.threshold = self.config.get("threshold", 0.5)
+        if self.selection:
+            self.threshold = self.selection['policy']['threshold']
 
     def predict(self, image_path: str, generate_gradcam: bool = True) -> dict:
         path = Path(image_path)
@@ -73,7 +82,24 @@ class Predictor:
             probs = class_probabilities(logits, self.config['calibration']['temperature'])[0]
             raw_probs = class_probabilities(logits)[0]
             cls = int(probs.argmax())
-        return {"task": self.task, "class": self.class_names[cls], "class_id": cls,
+            extra = {}
+            if self.selection:
+                extra.update(ordinary_class=self.class_names[cls], policy=self.selection['policy'])
+                if self.task == 'pneumonia':
+                    extra['pneumonia_alert'] = bool(probs[1] >= self.threshold)
+                elif self.task == 'skin':
+                    rule = self.selection['policy']
+                    idx = rule['melanoma_index']
+                    scores = [probs[idx]]
+                    for angle in rule['rotations_degrees'][1:]:
+                        rotated = tensor.rot90(angle // 90, (-2,-1)).contiguous()
+                        z = self.model(rotated).float().cpu().numpy()
+                        if not np.isfinite(z).all():
+                            raise ValueError("Non-finite rotated prediction")
+                        scores.append(class_probabilities(z, rule['temperature'])[0,idx])
+                    extra['rotation_mean'] = float(np.mean(scores))
+                    extra['melanoma_review'] = bool(cls == idx or extra['rotation_mean'] >= self.threshold)
+        return {**extra, "task": self.task, "class": self.class_names[cls], "class_id": cls,
                 "confidence": float(probs[cls]), "raw_score": float(raw_probs[cls]),
                 "probabilities": probs.tolist(), "raw_probabilities": raw_probs.tolist(),
                 "score_type": "development-temperature-scaled model probability; not diagnostic certainty"}

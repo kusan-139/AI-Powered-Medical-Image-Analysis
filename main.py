@@ -30,10 +30,10 @@ BANNER = """
 |   [AI]  AI-Powered Medical Image Analysis System  [RX]   |
 |                                                          |
 |  Pneumonia Detection  |  Skin Lesion Classification      |
-|  Brain Tumor Segmentation  |  Retinal OCT Classification    |
+|  Brain Tumor Segmentation  |  Retinal OCT Classification |
 |                                                          |
 |  Framework : PyTorch + CUDA (GPU-accelerated)            |
-|  Dataset   : Chest X-Rays   |  HAM10000  |  LGG-MRI     |
+|  Datasets  : Chest X-rays | HAM10000 | LGG-MRI | OCT     |
 +----------------------------------------------------------+
 """
 
@@ -114,11 +114,11 @@ Examples:
     parser.add_argument('--resume', help='Path to latest.pt from the same task and configuration')
     parser.add_argument('--max-minutes', type=float, help='Explicit operational budget; interruption is not convergence')
     parser.add_argument('--smoke', action='store_true', help='Two train/validation batches; never publish as a model')
-    parser.add_argument('--offline', action='store_true', help='Predict using the selected offline checkpoint and policy')
+    parser.add_argument('--offline', action='store_true', help='Use the selected research models for prediction or the local dashboard')
     parser.add_argument('--staged', action='store_true', help='Evaluate the staged training pipeline using its legacy publication procedure')
     args = parser.parse_args()
-    if args.offline and args.mode != 'predict':
-        parser.error('--offline applies to predict mode. Evaluation uses the offline manifest by default.')
+    if args.offline and args.mode not in ('predict','dashboard'):
+        parser.error('--offline applies to prediction and dashboard modes. Evaluation already uses the selection.')
     if args.staged and args.mode != 'evaluate':
         parser.error('--staged applies to evaluate mode')
     if args.task is None:
@@ -173,10 +173,13 @@ def run_predict(args):
 
     logger.info(f"Predicting on: {args.image}")
     if args.offline:
-        sys.path.insert(0,str(ROOT/'scripts/study_v2'))
-        from training_size_offline import predict_offline
+        from inference.predictor import Predictor
         try:
-            print(json.dumps(predict_offline(args.task,args.image),indent=2))
+            predictor = Predictor(args.task, offline=True)
+            result = predictor.predict(args.image, generate_gradcam=False)
+            result.update(model=predictor.config['backbone'], threshold=predictor.threshold,
+                          checkpoint_sha256=predictor.selection['sha256'], status='offline_only')
+            print(json.dumps(result,indent=2))
         except (OSError,ValueError,RuntimeError) as error:
             raise SystemExit(str(error)) from error
         return
@@ -210,9 +213,9 @@ def run_evaluate(args):
         logger.info(f"Evaluating task: {task}")
         if not args.staged:
             sys.path.insert(0,str(ROOT/'scripts/study_v2'))
-            from training_size_offline import evaluate_task
+            from training_size_offline import evaluate_selected
             try:
-                result = evaluate_task(task)
+                result = evaluate_selected(task)
             except (ValueError,OSError,RuntimeError) as error:
                 raise SystemExit(str(error)) from error
             print(json.dumps(result,indent=2))
@@ -236,7 +239,9 @@ def run_dashboard(args):
     host = config.get("host", "127.0.0.1")
     port = config.get("port", 5000)
     from dashboard.app import create_app
-    app = create_app()
+    if args.offline:
+        host = '127.0.0.1'
+    app = create_app(offline=args.offline)
     print(f"\n  Dashboard running at http://{host}:{port}")
     print("  Press Ctrl+C to stop.\n")
     app.run(debug=False, host=host, port=port)
