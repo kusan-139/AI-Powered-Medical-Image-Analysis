@@ -1,5 +1,6 @@
 """Generate the offline results table and verify counts independently from paired CSV rows."""
 import csv
+import sys
 import hashlib
 import json
 from pathlib import Path
@@ -9,6 +10,9 @@ from sklearn.metrics import confusion_matrix, roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT/'outputs/chest-densenet/20261213'
+
+sys.path.insert(0, str(ROOT / "src"))
+from models.saved_paths import study_path
 
 
 def load(path):
@@ -29,7 +33,7 @@ def check(result):
         raise ValueError('Unexpected historical membership')
     y = np.array([int(r['label']) for r in rows])
     for k, model in result['models'].items():
-        verify(ROOT/model['checkpoint'], model['sha256'])
+        verify(study_path(ROOT, model['checkpoint']), model['sha256'])
         scores = np.array([float(r[k]) for r in rows])
         np.testing.assert_allclose(roc_auc_score(y, scores), result['ordinary'][k]['auc_roc'])
         for mode, t in [('at98', model['threshold']), ('at50', .5)]:
@@ -54,7 +58,7 @@ def table(report, mode):
         count = isinstance(a, int)
         values = f'{a} | {b} | {b-a:+d}' if count else f'{a:.2%} | {b:.2%} | {(b-a)*100:+.2f} pp'
         ci = r['paired_intervals'].get(key, {}).get('paired_difference')
-        interval = f"{100*ci['lower']:+.2f} to {100*ci['upper']:+.2f} pp" if ci else '—'
+        interval = f"{100*ci['lower']:+.2f} to {100*ci['upper']:+.2f} pp" if ci else 'â€”'
         lines.append(f'| {name} | {values} | {interval} |')
     lines += ['', f"DenseNet cleared {r['cleared_false_alerts']} B2 false alerts and introduced "
               f"{r['new_false_alerts']} new ones. It recovered {r['recovered_pneumonias']} missed "

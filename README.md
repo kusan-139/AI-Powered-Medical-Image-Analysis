@@ -64,7 +64,7 @@ In the **offline dashboard**, choose a task and load one example or upload one i
 
 The cards show independent results. No scores or masks are averaged across models. Grad-CAM highlights positive contributions to the displayed class. For a routed OCT specialist decision, it explains the CNV/DRUSEN decision margin. White MRI mask pixels indicate predicted foreground. These views support research inspection only.
 
-**Checkpoint availability.** All four tasks have named weights in [models/saved](models/saved/). Each task has three files. The dashboard restores the losslessly compressed MRI DenseNet-201 checkpoint in memory and loads the OCT EfficientNet-B0 specialist from the same file as its backbone. The three original `*_best.pt` files are chest EfficientNet-B2, skin EfficientNet-B1 and brain U-Net / ResNet-34. The [comparison manifest](models/research/comparison.json) fixes the model order, SHA-256 hashes and operating policies. The dashboard rejects missing or mismatched weights.
+**Checkpoint availability.** All four tasks have named weights in [models/saved](models/saved/). Each task has three files. The dashboard restores the losslessly compressed MRI DenseNet-201 checkpoint in memory and loads the OCT EfficientNet-B0 specialist from the same file as its backbone. The [comparison manifest](models/research/comparison.json) fixes the model order, SHA-256 hashes and operating policies. The dashboard rejects missing or mismatched weights.
 
 **OCT is available for offline comparison.** After restoring the datasets, choose **Compare models** to run all three OCT models. Single-model OCT prediction remains disabled pending independent validation. See the [API reference](docs/API_REFERENCE.md#offline-comparison) for details.
 

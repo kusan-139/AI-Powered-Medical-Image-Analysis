@@ -16,7 +16,7 @@ from training.trainer import Trainer
 TASK = 'pneumonia'
 OUT = ROOT / 'outputs/chest-densenet/20261213'
 ARCHIVE = ROOT / 'models/runs/provider-v3/pneumonia'
-BASE = ROOT / 'models/saved/pneumonia_best.pt'
+BASE = ROOT / 'models/saved/pneumonia_efficientnet_b2.pt'
 INIT = OUT / 'densenet121-a639ec97.pth'
 INIT_URL = 'https://download.pytorch.org/models/' + INIT.name
 POLICY = ROOT / 'outputs/research-v1/pneumonia_policy.json'

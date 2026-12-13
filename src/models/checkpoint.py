@@ -27,6 +27,11 @@ def validate_config(task,checkpoint,require_calibration=True):
 
 def load_model(task,path,device,require_calibration=True,require_published=False,*,expected_sha256=None):
     source = Path(path)
+    # Frozen studies still record the original dashboard filenames.
+    root = Path(__file__).resolve().parents[2]
+    if source.parent == root / 'models/saved' and not source.exists():
+        from models.saved_paths import study_path
+        source = study_path(root, source.relative_to(root))
     if expected_sha256 is not None:
         import hashlib
         from io import BytesIO

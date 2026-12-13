@@ -41,7 +41,7 @@ def score_image(image_path):
     from preprocessing.preprocess import decode
 
     policy = json.loads((OUTPUT / 'orientation/policy.json').read_text(encoding='utf-8'))
-    checkpoint = ROOT / 'models/saved/skin_best.pt'
+    checkpoint = ROOT / 'models/saved/skin_efficientnet_b1.pt'
     if policy['checkpoint_sha256'] != digest(checkpoint):
         raise ValueError('Review policy belongs to a different checkpoint')
     predictor = Predictor('skin', checkpoint)
@@ -71,7 +71,7 @@ def main():
         return
     output = OUTPUT / 'orientation'
     output.mkdir(exist_ok=True)
-    checkpoint = ROOT / 'models/saved/skin_best.pt'
+    checkpoint = ROOT / 'models/saved/skin_efficientnet_b1.pt'
     source = json.loads((OUTPUT / 'operating_point.json').read_text(encoding='utf-8'))
     data = load_data('skin')
     melanoma = data['class_names'].index('mel')

@@ -101,7 +101,7 @@ def main():
     mel = classes.index('mel')
     calibration = json.loads((RUN / 'calibration.json').read_text(encoding='utf-8'))
     evaluation = json.loads((RUN / 'evaluation.json').read_text(encoding='utf-8'))
-    served_hash = digest(ROOT / 'models/saved/skin_best.pt')
+    served_hash = digest(ROOT / 'models/saved/skin_efficientnet_b1.pt')
     if (calibration['split'] != 'calibration'
         or calibration['manifest_sha256'] != data['manifest_sha256']
         or evaluation['manifest_sha256'] != data['manifest_sha256']

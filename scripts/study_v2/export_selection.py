@@ -7,6 +7,8 @@ from d201_data import ROOT, OUT, digest, read
 from d201_report import verify
 from models.checkpoint import load_model
 
+from models.saved_paths import study_path
+
 
 def export(task, label, key, reason):
     base = OUT / task
@@ -18,7 +20,7 @@ def export(task, label, key, reason):
         path, sha = base / 'candidate.pt', lock['candidate']
     else:
         ref = source['controls']['current']
-        path, sha = ROOT / ref['checkpoint'], ref['sha256']
+        path, sha = study_path(ROOT, ref['checkpoint']), ref['sha256']
     if digest(path) != sha:
         raise ValueError('Checkpoint changed')
     if key == 'dense':

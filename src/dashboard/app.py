@@ -13,6 +13,8 @@ from flask import Flask, jsonify, render_template, request, send_file
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+from models.saved_paths import PUBLISHED
+
 TASKS = ("pneumonia", "skin", "brain", "oct")
 PROVIDER_URL = 'https://data.mendeley.com/datasets/rscbjbr9sj/3'
 MODEL_DIR = ROOT / "models/saved"
@@ -110,7 +112,7 @@ def create_app(*, offline=False) -> Flask:
         except RuntimeError as error:
             return jsonify(error=str(error)), 503
         try:
-            predictor = Predictor(task, offline=True) if offline else Predictor(task, MODEL_DIR / f"{task}_best.pt")
+            predictor = Predictor(task, offline=True) if offline else Predictor(task, MODEL_DIR / PUBLISHED[task])
             result = predictor.predict_image(image)
             result["model"] = predictor.config.get("backbone", task)
             if offline:
@@ -229,7 +231,7 @@ def create_app(*, offline=False) -> Flask:
                 return jsonify(error=str(error)), 404
         if task not in TASKS:
             return jsonify(error="Unknown task."), 400
-        model_path = MODEL_DIR / f"{task}_best.pt"
+        model_path = MODEL_DIR / PUBLISHED[task]
         if not model_path.is_file():
             return jsonify(error=f"No saved model for {task}."), 404
 
@@ -274,7 +276,7 @@ def create_app(*, offline=False) -> Flask:
             return jsonify(error='Train a model on the current dataset to view its history.'), 404
         history_path = OUTPUT_DIR / 'plots' / f'{task}_history.json'
         provenance = _read_json(OUTPUT_DIR / 'plots' / f'{task}_history_provenance.json') or {}
-        if not history_path.is_file() or not (MODEL_DIR / f'{task}_best.pt').is_file() or provenance.get('checkpoint_sha256') != digest(MODEL_DIR / f'{task}_best.pt') or provenance.get('history_sha256') != digest(history_path):
+        if not history_path.is_file() or not (MODEL_DIR / PUBLISHED[task]).is_file() or provenance.get('checkpoint_sha256') != digest(MODEL_DIR / PUBLISHED[task]) or provenance.get('history_sha256') != digest(history_path):
             return jsonify(error='Training history does not match the current artifact.'), 404
         history = _read_json(history_path)
         if not history or not all(math.isfinite(value) for series in history.values() for value in series):
@@ -311,7 +313,7 @@ def _get_trained_models(offline=False):
                                 parameters=entry['parameters'], input_size=entry['input_size'],
                                 policy=entry['policy'] if ready else None)
             continue
-        path = MODEL_DIR / f"{task}_best.pt"
+        path = MODEL_DIR / PUBLISHED[task]
         metadata = _read_json((MODEL_DIR if task == "oct" else ROOT / "models/research") / f"{task}_model.json") or {}
         present = path.is_file()
         try:

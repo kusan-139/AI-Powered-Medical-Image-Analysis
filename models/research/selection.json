@@ -3,7 +3,7 @@
   "tasks": {
     "brain": {
       "backbone": "resnet34",
-      "checkpoint": "models/saved/brain_best.pt",
+      "checkpoint": "models/saved/brain_unet_resnet34.pt",
       "frozen_sha256": "2d2694b8229847ff96e96db3ca23939db463d12c83970854c3742b1c44e6de18",
       "input_size": [
         256,
@@ -212,7 +212,7 @@
     },
     "skin": {
       "backbone": "efficientnet_b1",
-      "checkpoint": "models/saved/skin_best.pt",
+      "checkpoint": "models/saved/skin_efficientnet_b1.pt",
       "frozen_sha256": "46f61779430c013f8847b636e65ee85f6313662b64f08c8f15939270a32dee7f",
       "input_size": [
         224,

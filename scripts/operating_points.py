@@ -11,6 +11,7 @@ import torch
 from audit_melanoma_orientation import orientation_batch
 from audit_melanoma_review import choose_threshold
 from improve_melanoma_review import sweep
+from models.saved_paths import PUBLISHED
 from data.manifests import ROOT, digest, load_data, write_json
 from evaluation.validated_metrics import bootstrap_groups, fit_temperature, probabilities
 from models.checkpoint import load_model
@@ -83,7 +84,7 @@ def describe(y, a, b, groups):
 
 def run(task, external=None, nominal_ids=False):
     data = load_data(task)
-    path = ROOT / 'models/saved' / f'{task}_best.pt'
+    path = ROOT / 'models/saved' / PUBLISHED[task]
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     torch.set_num_threads(3)
     model, cfg = load_model(task, path, device, require_published=True)

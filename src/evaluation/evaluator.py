@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import numpy as np
 import torch
+from models.saved_paths import PUBLISHED
 from data.manifests import ROOT,VERSION,load_data,write_json,digest
 from data.datasets import create_dataloaders
 from models.checkpoint import load_model
@@ -151,7 +152,7 @@ def run_full_evaluation(task='pneumonia',model_path=None,save_report=True,use_am
             return result
         artifact=torch.load(candidate,map_location='cpu',weights_only=True)
         artifact['evaluation_status']='evaluated_internal_test'
-        saved=ROOT/'models/saved'/f'{task}_best.pt'
+        saved=ROOT/'models/saved'/PUBLISHED[task]
         atomic_save(artifact,saved)
         result['checkpoint_sha256']=digest(saved); result['model_path']=str(saved)
         report=ROOT/'outputs/reports'/f"{task}_eval_{out.parent.name.replace('-', '_')}.json"

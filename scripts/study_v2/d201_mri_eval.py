@@ -10,6 +10,8 @@ from evaluation.validated_metrics import bootstrap_groups, segmentation_metrics
 from evaluation.oct_release import completed_status
 from models.checkpoint import load_model
 
+from models.saved_paths import study_path
+
 
 def score(table,slices):
     counts=np.array([[int(r[k]) for k in ('overlap','pred','target')]+[256*256] for r in slices])
@@ -74,7 +76,7 @@ def main():
         verified_bytes(row,True)
     results={}
     for name,entry in models.items():
-        path=ROOT/entry['checkpoint']
+        path=study_path(ROOT, entry['checkpoint'])
         if digest(path)!=entry['sha256']:
             raise ValueError('MRI hash mismatch')
         model,cfg=load_model(task,path,'cuda',require_calibration=False)

@@ -17,6 +17,8 @@ CHEST=ROOT/'outputs/chest-densenet/20261213'
 TASKS=('pneumonia','skin','brain','oct')
 ENCODERS=('densenet201','densenet121','efficientnet-b0')
 
+from models.saved_paths import study_path
+
 
 def cohort(task):
     data=study_data(task) if task in ('skin','oct') else load_data(task)
@@ -35,7 +37,7 @@ def cohort(task):
 def controls(task):
     entry=read(DECISIONS)['tasks'][task]['effective']
     policy=ROOT/entry['policy']['artifact']
-    if (digest(ROOT/entry['checkpoint'])!=entry['sha256'] or digest(policy)!=entry['policy']['sha256']
+    if (digest(study_path(ROOT, entry['checkpoint']))!=entry['sha256'] or digest(policy)!=entry['policy']['sha256']
             or read(policy)['stamp']['manifest']!=digest(manifest(task))):
         raise ValueError('Wrong control')
     refs={'current':entry}

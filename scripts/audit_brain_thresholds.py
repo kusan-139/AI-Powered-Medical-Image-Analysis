@@ -143,7 +143,7 @@ def main():
     validation = data['val']
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     torch.set_num_threads(4)
-    checkpoint = ROOT / 'models/saved/brain_best.pt'
+    checkpoint = ROOT / 'models/saved/brain_unet_resnet34.pt'
     model, config = load_model('brain', checkpoint, device, require_published=True)
     loader = create_dataloaders('brain', {'val': validation}, batch_size=8, img_size=config['input_size'])['val']
     p, y = collect_masks(model, loader, device)

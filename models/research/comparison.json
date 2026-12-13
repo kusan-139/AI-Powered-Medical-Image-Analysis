@@ -22,7 +22,7 @@
     },
     {
       "name": "EfficientNet-B2",
-      "checkpoint": "models/saved/pneumonia_best.pt",
+      "checkpoint": "models/saved/pneumonia_efficientnet_b2.pt",
       "sha256": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92",
       "policy": {
         "temperature": 2.1805413110591045,
@@ -34,7 +34,7 @@
   "skin": [
     {
       "name": "EfficientNet-B1",
-      "checkpoint": "models/saved/skin_best.pt",
+      "checkpoint": "models/saved/skin_efficientnet_b1.pt",
       "sha256": "1c44e40f610450098e2f021177b1ac57e692ca3afe7ab3bd698f168a847c2a06",
       "policy": {
         "temperature": 4.112155734139609,
@@ -122,7 +122,7 @@
   "brain": [
     {
       "name": "U-Net / ResNet-34",
-      "checkpoint": "models/saved/brain_best.pt",
+      "checkpoint": "models/saved/brain_unet_resnet34.pt",
       "sha256": "0260d2628aeb65416c7324fd6989e13bc3954a512a94da03b4875d57f8f9538a",
       "policy": {
         "threshold": 0.5

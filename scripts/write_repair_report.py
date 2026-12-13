@@ -4,6 +4,10 @@ import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT / "src"))
+from models.saved_paths import PUBLISHED
+
 def read(path): return json.loads((ROOT/path).read_text(encoding='utf-8'))
 def pct(value): return 'undefined' if value is None else f'{100*value:.2f}%'
 
@@ -75,7 +79,7 @@ lines+=['','Model metrics use the full test population; source-image eligibility
         '| `tests/test_pipeline.py`, `scripts/*.py`, `requirements-repair.lock.txt` | Regression, integrity, legacy evidence, inference checks, delivery report, dependency versions. |','',
         '## Artifacts and commands','']
 for task,r in reports.items():
-    lines+=[f'- `{task}`: resumable `models/runs/repair-v3/{task}/latest.pt`; selected `best.pt`; published `models/saved/{task}_best.pt`; measured `models/runs/repair-v3/{task}/evaluation.json`.']
+    lines+=[f'- `{task}`: resumable `models/runs/repair-v3/{task}/latest.pt`; selected `best.pt`; published `models/saved/{PUBLISHED[task]}`; measured `models/runs/repair-v3/{task}/evaluation.json`.']
 lines+=['','## Audited split counts','',
         '| Task | Split | Images | Documented groups | Class counts |',
         '|---|---|---:|---:|---|']

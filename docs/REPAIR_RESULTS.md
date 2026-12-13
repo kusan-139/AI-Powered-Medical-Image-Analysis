@@ -2,7 +2,7 @@
 
 ## Chest X-ray v2
 
-Training completed through validation early stopping after 26 epochs. Epoch 18 was selected with 98.41% validation balanced accuracy. The calibrated model is served from `models/saved/pneumonia_best.pt`. The matching evaluation is in `outputs/reports/pneumonia_eval_provider_v3.json`.
+Training completed through validation early stopping after 26 epochs. Epoch 18 was selected with 98.41% validation balanced accuracy. The calibrated model is served from `models/saved/pneumonia_efficientnet_b2.pt`. The matching evaluation is in `outputs/reports/pneumonia_eval_provider_v3.json`.
 
 On the 621 image internal provider test, accuracy was 89.37%, balanced accuracy was 85.98%, and macro F1 was 87.89%. Pneumonia sensitivity was 99.74% and specificity was 72.22% at the fixed 0.5 threshold. This test shares 554 decoded images with the previous chest test and the two populations differ.
 
@@ -95,9 +95,9 @@ Model metrics use the full test population; source-image eligibility is reported
 
 ## Artifacts and commands
 
-- `pneumonia`: resumable `models/runs/repair-v3/pneumonia/latest.pt`; selected `best.pt`; published `models/saved/pneumonia_best.pt`; measured `models/runs/repair-v3/pneumonia/evaluation.json`.
-- `skin`: resumable `models/runs/repair-v3/skin/latest.pt`; selected `best.pt`; published `models/saved/skin_best.pt`; measured `models/runs/repair-v3/skin/evaluation.json`.
-- `brain`: resumable `models/runs/repair-v3/brain/latest.pt`; selected `best.pt`; published `models/saved/brain_best.pt`; measured `models/runs/repair-v3/brain/evaluation.json`.
+- `pneumonia`: resumable `models/runs/repair-v3/pneumonia/latest.pt`; selected `best.pt`; published `models/saved/pneumonia_efficientnet_b2.pt`; measured `models/runs/repair-v3/pneumonia/evaluation.json`.
+- `skin`: resumable `models/runs/repair-v3/skin/latest.pt`; selected `best.pt`; published `models/saved/skin_efficientnet_b1.pt`; measured `models/runs/repair-v3/skin/evaluation.json`.
+- `brain`: resumable `models/runs/repair-v3/brain/latest.pt`; selected `best.pt`; published `models/saved/brain_unet_resnet34.pt`; measured `models/runs/repair-v3/brain/evaluation.json`.
 
 ## Audited split counts
 

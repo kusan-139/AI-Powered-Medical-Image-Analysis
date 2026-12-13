@@ -32,6 +32,8 @@ from training_size_policy import ACTIVE
 
 STUDY = ROOT/'outputs/targeted-followup'
 
+from models.saved_paths import study_path
+
 
 def save_cases(folder, name, task, rows, start_p, candidate_p, start_flag, candidate_flag, cfg):
     ids, groups = as_ids(task,rows)
@@ -246,7 +248,7 @@ def run_task(task,dest):
     entry = read(ACTIVE)['tasks'][task]
     ck = entry['effective']
     model,cfg,source = start(task)
-    if source!=ROOT/ck['checkpoint'] or digest(source)!=ck['sha256'] or ck['arm']!='start':
+    if source!=study_path(ROOT, ck['checkpoint']) or digest(source)!=ck['sha256'] or ck['arm']!='start':
         raise ValueError('The active baseline changed. Version the protocol before comparing.')
     pol = ck['policy']
     if digest(ROOT/pol['artifact'])!=pol['sha256']:

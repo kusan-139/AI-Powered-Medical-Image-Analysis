@@ -36,7 +36,7 @@ def collect_validation_logits(path, data):
 
     torch.set_num_threads(4)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    model, config = load_model('skin', ROOT / 'models/saved/skin_best.pt', device)
+    model, config = load_model('skin', ROOT / 'models/saved/skin_efficientnet_b1.pt', device)
     loader = create_dataloaders('skin', {'val': data['val']}, batch_size=16,
                                 img_size=config['input_size'])['val']
     logits, labels = collect('skin', model, loader, device)
@@ -49,7 +49,7 @@ def main():
     melanoma = data['class_names'].index('mel')
     source_path = OUTPUT / 'operating_point.json'
     prior = json.loads(source_path.read_text(encoding='utf-8'))
-    checkpoint_hash = digest(ROOT / 'models/saved/skin_best.pt')
+    checkpoint_hash = digest(ROOT / 'models/saved/skin_efficientnet_b1.pt')
     calibration_path = RUN / 'calibration_predictions.npz'
     if (prior['checkpoint_sha256'] != checkpoint_hash
         or prior['manifest_sha256'] != data['manifest_sha256']

@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 import torch
 
+from models.saved_paths import PUBLISHED
 from models.checkpoint import load_model
 from preprocessing.image_io import read_image
 from preprocessing.preprocess import transform, validate_image, restore_map
@@ -29,7 +30,7 @@ class Predictor:
         self.task = task
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         torch.set_num_threads(4)
-        path = Path(model_path or f"models/saved/{task}_best.pt")
+        path = Path(model_path or Path("models/saved") / PUBLISHED[task])
         self.selection = None
         if offline:
             if model_path is not None:

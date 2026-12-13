@@ -9,6 +9,8 @@ from d201_data import OUT, ROOT, TASKS, controls, digest, read
 ECE='ece_10_equal_width_top_label'
 MODEL={'pneumonia':'EfficientNet-B2','oct':'EfficientNet-B0','skin':'EfficientNet-B1'}
 
+from models.saved_paths import study_path
+
 
 def verify(task,report):
     folder=OUT/task
@@ -23,7 +25,7 @@ def verify(task,report):
             raise ValueError(f'{split} membership changed')
     if task=='brain':
         for key,entry in lock['models'].items():
-            if digest(ROOT/entry['checkpoint'])!=entry['sha256']:
+            if digest(study_path(ROOT, entry['checkpoint']))!=entry['sha256']:
                 raise ValueError('MRI checkpoint mismatch')
             with (folder/'replay'/key/'slices.csv').open() as f:
                 rows=list(csv.DictReader(f))

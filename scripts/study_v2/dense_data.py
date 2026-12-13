@@ -16,6 +16,8 @@ DECISIONS = ROOT/'outputs/training-size/dynamic/decisions.json'
 SPLITS = ('train', 'val', 'calibration', 'test')
 EXPECTED = {'skin': (4906,760,669,1117), 'oct': (77259,11119,11796,975)}
 
+from models.saved_paths import study_path
+
 
 def study_data(task):
     data = load_data(task)
@@ -45,7 +47,7 @@ def study_data(task):
 def inputs(task, data):
     entry = read(DECISIONS)['tasks'][task]['effective']
     policy = ROOT/entry['policy']['artifact']
-    if (digest(ROOT/entry['checkpoint']) != entry['sha256'] or digest(policy) != entry['policy']['sha256']
+    if (digest(study_path(ROOT, entry['checkpoint'])) != entry['sha256'] or digest(policy) != entry['policy']['sha256']
             or read(policy)['stamp']['manifest'] != data['manifest_sha256']
             or digest(INIT) != 'a639ec97d7c33b07ae66f0b5fb7d0192f95a3b11b7576c66c0126c2a727c4395'):
         raise ValueError('Checkpoint, policy or data mismatch')

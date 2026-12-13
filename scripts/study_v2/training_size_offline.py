@@ -18,6 +18,8 @@ from mri_misses import summary
 from preprocessing.image_io import read_image
 from preprocessing.preprocess import restore_map, transform, validate_image
 
+from models.saved_paths import study_path
+
 
 def load_effective(task, entry):
     if entry['status']=='withheld':
@@ -48,9 +50,9 @@ def load_effective(task, entry):
     if task=='skin' and (policy['rotations_degrees']!=[0,90,180,270] or policy['melanoma_index']!=4):
         raise ValueError('Changed melanoma review rule')
     model,cfg,source = start(task)
-    path = ROOT/chosen['checkpoint']
+    path = study_path(ROOT, chosen['checkpoint'])
     ref = entry['starting']
-    if source!=ROOT/ref['checkpoint'] or digest(source)!=ref['sha256'] or ref['sha256']!=s['weights']:
+    if source!=study_path(ROOT, ref['checkpoint']) or digest(source)!=ref['sha256'] or ref['sha256']!=s['weights']:
         raise ValueError('Starting weights differ from the validation comparison')
     expected_sha = s['weights'] if arm=='start' else s['trials'][arm]['weights']
     if digest(path)!=expected_sha or chosen['sha256']!=expected_sha:

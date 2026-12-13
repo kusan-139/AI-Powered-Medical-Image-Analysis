@@ -7,6 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'src'), str(ROOT / 'scripts')]
+from models.saved_paths import PUBLISHED
 from data.manifests import digest, write_json, manifest_directory
 
 STUDY = ROOT / 'outputs/research-v2'
@@ -25,7 +26,7 @@ def archive(task):
 
 
 def checkpoint(task):
-    return archive(task) / 'candidate.pt' if task == 'oct' else ROOT / 'models/saved' / f'{task}_best.pt'
+    return archive(task) / 'candidate.pt' if task == 'oct' else ROOT / 'models/saved' / PUBLISHED[task]
 
 
 def read(path):

@@ -15,7 +15,7 @@ def main():
     rows = data['test']['rows']
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     torch.set_num_threads(3)
-    path = ROOT/'models/saved/skin_best.pt'
+    path = ROOT/'models/saved/skin_efficientnet_b1.pt'
     model,cfg = load_model('skin',path,device,require_published=True)
     y,z,alt,_ = score('skin',rows,model,cfg,device)
     target = cfg['class_names'].index('mel')

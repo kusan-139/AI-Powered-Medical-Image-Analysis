@@ -98,9 +98,9 @@ outputs/legacy_before_repair_v3/
 *.pth
 *.npz
 *.joblib
-!models/saved/brain_best.pt
-!models/saved/pneumonia_best.pt
-!models/saved/skin_best.pt
+!models/saved/brain_unet_resnet34.pt
+!models/saved/pneumonia_efficientnet_b2.pt
+!models/saved/skin_efficientnet_b1.pt
 !models/saved/brain_unet_densenet201.npz
 !models/saved/brain_unet_efficientnet_b0.pt
 !models/saved/oct_densenet121.pt

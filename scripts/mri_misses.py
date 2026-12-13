@@ -142,7 +142,7 @@ def study(data,device):
         new = scan_scores(model,cfg,cal,device,GRID)
         new_t = select(new,cap)
         policy = dict(fold_sha256=fold['manifest_sha256'], source_sha256=digest(source), head_sha256=digest(headpath),
-                      served_sha256=digest(ROOT/'models/saved/brain_best.pt'), preprocessing=cfg['preprocessing'],
+                      served_sha256=digest(ROOT/'models/saved/brain_unet_resnet34.pt'), preprocessing=cfg['preprocessing'],
                       manifest_sha256=data['manifest_sha256'], calibration_patients=sorted(set(cal['groups'])),
                       evaluation_patients=sorted(set(held['groups'])), fp_cap=cap, head_threshold=new_t, center_threshold=center_t,
                       calibration_grid={arm:{str(t):summary(rows) for t,rows in table.items()} for arm,table in [('center',original),('head',new)]})
@@ -159,7 +159,7 @@ def study(data,device):
 
 def final(data, device, external):
     from research_manifest import external_rows, exclusions
-    served = ROOT/'models/saved/brain_best.pt'
+    served = ROOT/'models/saved/brain_unet_resnet34.pt'
     model,cfg = load_model('brain',served,device,require_published=True)
     subset = data['test']
     if external:
