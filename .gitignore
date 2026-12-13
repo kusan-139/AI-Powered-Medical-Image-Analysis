@@ -78,6 +78,7 @@ build/
 htmlcov/
 
 # Temporary
+.dataset-downloads/
 tmp/
 temp/
 *.tmp

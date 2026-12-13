@@ -1,5 +1,15 @@
 # Dataset layout
 
+## Restore the project data on Windows
+
+From the project root, run this one command to download and extract all 19 ZIP archives, including the split manifests.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Restore-Datasets.ps1
+```
+
+The script checks SHA-256 before extraction and restores each archive under the checkout's `data/` directory. It checks existing files against the archive and stops if it finds a conflicting file. By default, it removes each temporary ZIP after extracting it. Allow about 14 GiB of free disk space. Add `-KeepArchives` to retain the ZIP files under `.dataset-downloads/` and allow about 25 GiB. The public release includes source credits and dataset licenses. [GitHub dataset release](https://github.com/kusan-139/AI-Powered-Medical-Image-Analysis/releases/tag/datasets-20261213)
+
 Run from the project root. Keep extracted files under the paths below. Repair-v3 manifests use repository-relative paths; changing a YAML data_path alone does not rewrite a manifest. A relocation or split change requires explicit re-preparation and a new version if content changes.
 
 | Task | Dataset | Expected contents |
