@@ -1,133 +1,101 @@
-"""
-src/inference/predictor.py
-──────────────────────────────────────────────────────────
-Inference pipeline:
-  • Load a saved model (or build a mock for demo)
-  • Preprocess a single image
-  • Run prediction
-  • Return structured result with class, confidence, Grad-CAM
-──────────────────────────────────────────────────────────
-"""
+"""Single-image classification and segmentation with saved PyTorch models."""
 
-import json
+from io import BytesIO
 from pathlib import Path
-from typing import Dict, Any, Optional
 
 import numpy as np
+from PIL import Image
+import torch
 
+from models.checkpoint import load_model
+from preprocessing.image_io import read_image
+from preprocessing.preprocess import transform, validate_image, restore_map
 from utils.logger import get_logger
 
 logger = get_logger("Predictor")
 
 CLASS_MAPS = {
-    "pneumonia": {0: "Normal", 1: "Pneumonia"},
-    "skin"     : {0: "Melanoma", 1: "Nevus", 2: "Basal Cell Carcinoma",
-                  3: "Actinic Keratosis", 4: "Benign Keratosis",
-                  5: "Dermatofibroma", 6: "Vascular Lesion"},
-    "brain"    : {0: "No Tumour", 1: "Tumour"},
+    "pneumonia": ["Normal", "Pneumonia"],
+    "oct": ["CNV", "DME", "DRUSEN", "NORMAL"],
+    "skin": ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"],
+    "brain": ["Background", "Tumor"],
 }
 
 
 class Predictor:
-    """
-    Load a trained model and run inference on a single medical image.
-
-    Usage:
-        predictor = Predictor(task="pneumonia")
-        result = predictor.predict("path/to/xray.jpg")
-    """
-
-    def __init__(self, task: str = "pneumonia"):
+    def __init__(self, task: str = "pneumonia", model_path=None):
         if task not in CLASS_MAPS:
             raise ValueError(f"Unknown task: {task}")
-        self.task      = task
-        self.class_map = CLASS_MAPS[task]
-        self.model     = self._load_model()
+        self.task = task
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        torch.set_num_threads(4)
+        path = Path(model_path or f"models/saved/{task}_best.pt")
+        self.model, self.config = load_model(task, path, self.device, require_published=True)
+        self.img_size = tuple(self.config.get("input_size", (256, 256) if task == "brain" else (224, 224)))
+        self.class_names = self.config.get("class_names", CLASS_MAPS[task])
+        self.threshold = self.config.get("threshold", 0.5)
 
-    # ──────────────────────────────────────────────────────
-    def predict(
-        self,
-        image_path: str,
-        generate_gradcam: bool = True,
-    ) -> Dict[str, Any]:
-        """
-        Run inference on a single image file.
-
-        Parameters
-        ----------
-        image_path       : Path to JPEG / PNG image
-        generate_gradcam : Save a Grad-CAM heatmap alongside result
-
-        Returns
-        -------
-        dict with keys: class, confidence, class_id, gradcam_path
-        """
-        # Load + preprocess image
-        image = self._load_image(image_path)
-        if image is None:
-            return {"error": f"Could not load image: {image_path}"}
-
-        from preprocessing.preprocess import preprocess_single_image
-        tensor = preprocess_single_image(image)   # (1, 224, 224, 3)
-
-        # Predict
-        raw = self.model.predict(tensor)
-
-        # Parse output
-        num_classes = len(self.class_map)
-        if num_classes == 2:
-            prob = float(raw[0, 1]) if raw.shape[1] > 1 else float(raw[0, 0])
-            cls  = 1 if prob >= 0.5 else 0
-            conf = prob if cls == 1 else 1 - prob
-        else:
-            cls  = int(raw[0].argmax())
-            conf = float(raw[0, cls])
-
-        result = {
-            "class"     : self.class_map[cls],
-            "class_id"  : cls,
-            "confidence": round(conf, 4),
-            "task"      : self.task,
-        }
-
-        # Grad-CAM
-        if generate_gradcam:
-            from explainability.gradcam import run_gradcam_demo
-            gc_path = f"outputs/gradcam/{Path(image_path).stem}_gradcam.png"
-            run_gradcam_demo(self.model, tensor, class_idx=cls, save_path=gc_path)
-            result["gradcam_path"] = gc_path
-
-        logger.info(f"Prediction: {result['class']} ({result['confidence']:.2%})")
+    def predict(self, image_path: str, generate_gradcam: bool = True) -> dict:
+        path = Path(image_path)
+        image = read_image(path.read_bytes(), path.name)
+        result = self.predict_image(image)
+        if self.task == "brain":
+            mask_path = Path("outputs/predictions") / f"{path.stem}_mask.png"
+            mask_path.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(result.pop("mask")).save(mask_path)
+            result["mask_path"] = str(mask_path)
+        elif generate_gradcam:
+            self.add_gradcam(image, result, Path("outputs/gradcam") / f"{path.stem}_gradcam.png")
         return result
 
-    # ──────────────────────────────────────────────────────
-    def _load_model(self):
-        model_path = Path("models/saved") / f"{self.task}_model.keras"
+    def predict_image(self, image: np.ndarray) -> dict:
+        validate_image(image, self.task, quality=True)
+        tensor = self._preprocess(image)
+        with torch.inference_mode():
+            outputs = self.model(tensor).float()
+            if not torch.isfinite(outputs).all():
+                raise ValueError("The model returned non-finite predictions.")
+            if self.task == "brain":
+                probabilities = outputs[0, 0].sigmoid()
+                foreground = probabilities >= self.threshold
+                mean_foreground_score = probabilities[foreground].mean().item() if foreground.any() else None
+                mask = foreground.cpu().numpy()
+                height, width = image.shape[:2]
+                pixels = restore_map(mask.astype(np.uint8) * 255, image.shape, self.img_size, nearest=True)
+                return {
+                    "task": self.task,
+                    "mask": pixels,
+                    "foreground_fraction": float(np.count_nonzero(pixels) / pixels.size),
+                    "mean_foreground_score": mean_foreground_score,
+                }
+            from evaluation.validated_metrics import probabilities as class_probabilities
+            logits = outputs.cpu().numpy()
+            probs = class_probabilities(logits, self.config['calibration']['temperature'])[0]
+            raw_probs = class_probabilities(logits)[0]
+            cls = int(probs.argmax())
+        return {"task": self.task, "class": self.class_names[cls], "class_id": cls,
+                "confidence": float(probs[cls]), "raw_score": float(raw_probs[cls]),
+                "probabilities": probs.tolist(), "raw_probabilities": raw_probs.tolist(),
+                "score_type": "development-temperature-scaled model probability; not diagnostic certainty"}
 
-        if model_path.exists():
-            try:
-                import tensorflow as tf
-                logger.info(f"Loading saved model from {model_path}")
-                return tf.keras.models.load_model(str(model_path))
-            except Exception as e:
-                logger.warning(f"Could not load saved model: {e} — using MockModel")
+    def add_gradcam(self, image, result, path):
+        from explainability.gradcam import generate_gradcam
 
-        logger.info("No saved model found — using MockModel for demo")
-        from models.cnn_classifier import MockModel
-        return MockModel(num_classes=len(self.class_map))
-
-    def _load_image(self, path: str) -> Optional[np.ndarray]:
         try:
-            import cv2
-            img = cv2.imread(path)
-            if img is None:
-                raise ValueError("cv2 returned None")
-            return cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
-        except Exception:
-            pass
-        try:
-            from PIL import Image
-            img = Image.open(path).convert("RGB")
-            return np.array(img, dtype=np.float32) / 255.0
-        except Exception:
-            return None
+            heatmap = generate_gradcam(
+                self.model, self._preprocess(image), image.astype(np.float32) / 255,
+                target_class=result["class_id"], save_path=str(path), task_name=self.task,
+            )
+            if heatmap is not None and Path(path).is_file():
+                result["gradcam_path"] = str(path)
+        except Exception as error:
+            logger.warning("Grad-CAM generation failed: %s", error)
+
+    def _preprocess(self, image: np.ndarray) -> torch.Tensor:
+        return transform(image, self.task, self.img_size)["image"].unsqueeze(0).to(self.device)
+
+
+def encode_mask(mask: np.ndarray) -> bytes:
+    buffer = BytesIO()
+    Image.fromarray(mask).save(buffer, format="PNG")
+    return buffer.getvalue()

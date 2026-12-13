@@ -1,149 +1,303 @@
 """
 src/models/unet_segmentation.py
 ──────────────────────────────────────────────────────────
-U-Net architecture for medical image segmentation.
-Used for: Brain Tumour Segmentation (BraTS dataset)
+U-Net segmentation model using segmentation_models_pytorch.
 
 Architecture:
-  Encoder (4 blocks) → Bottleneck → Decoder (4 blocks)
-  Skip connections connect encoder ↔ decoder at each level.
-  Output: pixel-wise sigmoid mask.
+  • Encoder: ResNet34 (pretrained on ImageNet)
+  • Decoder: U-Net with skip connections
+  • Output: 1-channel sigmoid mask (binary segmentation)
+
+Loss: Combined Dice + BCE loss for robust training.
 ──────────────────────────────────────────────────────────
 """
 
-import numpy as np
-from typing import Tuple, Optional, Any
+from typing import Tuple, Optional
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
 
-
-_TF_AVAILABLE = False
 try:
-    import tensorflow as tf
-    from tensorflow import keras
-    _TF_AVAILABLE = True
+    import segmentation_models_pytorch as smp
+    SMP_AVAILABLE = True
 except ImportError:
-    pass
+    SMP_AVAILABLE = False
 
 
-def build_unet(
-    input_shape: Tuple[int, int, int] = (256, 256, 1),
-    num_classes: int = 1,
-    base_filters: int = 64,
-) -> Any:
+class BrainSegmentationModel(nn.Module):
     """
-    Build UNet model for medical image segmentation.
+    U-Net for brain tumor segmentation.
+
+    Uses segmentation_models_pytorch for a pretrained encoder
+    with proper skip connections and decoder.
+    """
+
+    def __init__(
+        self,
+        encoder_name: str = "resnet34",
+        num_classes: int = 1,
+        pretrained: bool = True,
+        in_channels: int = 3,
+    ):
+        super().__init__()
+
+        self.encoder_name = encoder_name
+        self.num_classes = num_classes
+
+        if not SMP_AVAILABLE:
+            raise ImportError(
+                "segmentation-models-pytorch is required. "
+                "Install with: pip install segmentation-models-pytorch"
+            )
+
+        self.model = smp.Unet(
+            encoder_name=encoder_name,
+            encoder_weights="imagenet" if pretrained else None,
+            in_channels=in_channels,
+            classes=num_classes,
+            activation=None,  # We apply sigmoid in loss/inference
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """
+        Forward pass.
+
+        Parameters
+        ----------
+        x : torch.Tensor
+            Input tensor of shape (B, 3, H, W).
+
+        Returns
+        -------
+        torch.Tensor
+            Raw logits of shape (B, 1, H, W) for binary segmentation.
+        """
+        return self.model(x)
+
+    def predict_mask(self, x: torch.Tensor, threshold: float = 0.5) -> torch.Tensor:
+        """
+        Predict binary mask.
+
+        Parameters
+        ----------
+        x : torch.Tensor
+            Input tensor of shape (B, 3, H, W).
+        threshold : float
+            Binarization threshold.
+
+        Returns
+        -------
+        torch.Tensor
+            Binary mask of shape (B, 1, H, W).
+        """
+        with torch.no_grad():
+            logits = self.forward(x)
+            probs = torch.sigmoid(logits)
+            return (probs > threshold).float()
+
+    def get_last_conv_layer(self) -> nn.Module:
+        """Return the last conv layer of the decoder (for Grad-CAM)."""
+        for name, module in reversed(list(self.model.decoder.named_modules())):
+            if isinstance(module, nn.Conv2d):
+                return module
+        return None
+
+    def summary(self):
+        """Print model summary."""
+        total = sum(p.numel() for p in self.parameters())
+        trainable = sum(p.numel() for p in self.parameters() if p.requires_grad)
+        print(f"\n  Model: BrainSegmentation (U-Net + {self.encoder_name})")
+        print(f"  Task: Binary segmentation")
+        print(f"  Total params:     {total:>12,}")
+        print(f"  Trainable params: {trainable:>12,}")
+        print()
+
+
+# ══════════════════════════════════════════════════════════
+#  LOSS FUNCTIONS
+# ══════════════════════════════════════════════════════════
+
+class DiceBCELoss(nn.Module):
+    """
+    Combined Dice + Binary Cross-Entropy loss.
+
+    This combination works well for medical segmentation:
+    - Dice handles class imbalance (tumor is usually small)
+    - BCE provides pixel-level supervision stability
+    """
+
+    def __init__(self, dice_weight: float = 0.5, bce_weight: float = 0.5, smooth: float = 1.0):
+        super().__init__()
+        self.dice_weight = dice_weight
+        self.bce_weight = bce_weight
+        self.smooth = smooth
+
+    def forward(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+        """
+        Parameters
+        ----------
+        logits : torch.Tensor
+            Raw model output (B, 1, H, W).
+        targets : torch.Tensor
+            Ground truth binary mask (B, 1, H, W).
+        """
+        probs = torch.sigmoid(logits.float())
+        dims = tuple(range(1, logits.ndim))
+        positive = targets.sum(dims) > 0
+        dice_loss = 1 - (2 * (probs * targets).sum(dims) + self.smooth) / (probs.sum(dims) + targets.sum(dims) + self.smooth)
+        dice_loss = torch.where(positive, dice_loss, torch.zeros_like(dice_loss))
+        bce_loss = F.binary_cross_entropy_with_logits(logits.float(), targets, reduction='none').mean(dims)
+        return (self.dice_weight * dice_loss + self.bce_weight * bce_loss).mean()
+
+
+
+class DiceLoss(nn.Module):
+    """Standalone Dice loss for segmentation."""
+
+    def __init__(self, smooth: float = 1.0):
+        super().__init__()
+        self.smooth = smooth
+
+    def forward(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+        probs = torch.sigmoid(logits)
+        probs_flat = probs.view(-1)
+        targets_flat = targets.view(-1)
+        intersection = (probs_flat * targets_flat).sum()
+        dice = (2.0 * intersection + self.smooth) / (
+            probs_flat.sum() + targets_flat.sum() + self.smooth
+        )
+        return 1.0 - dice
+
+
+class FocalLoss(nn.Module):
+    """
+    Focal Loss for multi-class classification with class imbalance.
+
+    Reduces the loss for well-classified examples, focusing on hard ones.
+    Particularly useful for HAM10000 with severe class imbalance.
+
+    Reference: Lin et al., "Focal Loss for Dense Object Detection", 2017
+    """
+
+    def __init__(
+        self,
+        gamma: float = 2.0,
+        alpha: Optional[torch.Tensor] = None,
+        label_smoothing: float = 0.0,
+    ):
+        super().__init__()
+        self.gamma = gamma
+        self.alpha = alpha
+        self.label_smoothing = label_smoothing
+
+    def forward(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+        """
+        Parameters
+        ----------
+        logits : (B, C) raw logits
+        targets : (B,) integer class labels
+        """
+        ce_loss = F.cross_entropy(
+            logits, targets,
+            label_smoothing=self.label_smoothing,
+            reduction="none",
+        )
+        pt = torch.exp(-ce_loss)
+        focal_loss = ((1 - pt) ** self.gamma) * ce_loss
+        if self.alpha is not None:
+            focal_loss = self.alpha[targets] * focal_loss
+        return focal_loss.mean()
+
+
+# ══════════════════════════════════════════════════════════
+#  SEGMENTATION METRICS (differentiable, for training)
+# ══════════════════════════════════════════════════════════
+
+def dice_coefficient(
+    logits: torch.Tensor,
+    targets: torch.Tensor,
+    threshold: float = 0.5,
+    smooth: float = 1.0,
+) -> float:
+    """
+    Compute Dice coefficient for evaluation.
 
     Parameters
     ----------
-    input_shape  : (H, W, C)   — grayscale MRI → C=1
-    num_classes  : 1 for binary tumour mask, >1 for multi-class
-    base_filters : Number of filters in first conv block (doubles per level)
+    logits : (B, 1, H, W) raw model output
+    targets : (B, 1, H, W) binary mask
+    threshold : float for binarization
+    smooth : smoothing factor
 
     Returns
     -------
-    Keras Model or MockSegmentationModel
+    float — Dice score in [0, 1]
     """
-    if not _TF_AVAILABLE:
-        print("  [INFO] TensorFlow not found — using MockSegmentationModel.")
-        return MockSegmentationModel(input_shape=input_shape, num_classes=num_classes)
-
-    return _build_keras_unet(input_shape, num_classes, base_filters)
-
-
-def _conv_block(x, filters, name_prefix):
-    x = keras.layers.Conv2D(filters, 3, padding="same", name=f"{name_prefix}_c1")(x)
-    x = keras.layers.BatchNormalization()(x)
-    x = keras.layers.Activation("relu")(x)
-    x = keras.layers.Conv2D(filters, 3, padding="same", name=f"{name_prefix}_c2")(x)
-    x = keras.layers.BatchNormalization()(x)
-    x = keras.layers.Activation("relu")(x)
-    return x
+    with torch.no_grad():
+        probs = torch.sigmoid(logits)
+        preds = (probs > threshold).float()
+        preds_flat = preds.view(-1)
+        targets_flat = targets.view(-1)
+        intersection = (preds_flat * targets_flat).sum()
+        dice = (2.0 * intersection + smooth) / (
+            preds_flat.sum() + targets_flat.sum() + smooth
+        )
+        return dice.item()
 
 
-def _build_keras_unet(input_shape, num_classes, F):
-    inputs = keras.Input(shape=input_shape, name="mri_input")
+def iou_score(
+    logits: torch.Tensor,
+    targets: torch.Tensor,
+    threshold: float = 0.5,
+    smooth: float = 1.0,
+) -> float:
+    """
+    Compute Intersection over Union (IoU / Jaccard index).
 
-    # ── Encoder ──────────────────────────────────────────
-    e1 = _conv_block(inputs, F,     "enc1");   p1 = keras.layers.MaxPooling2D()(e1)
-    e2 = _conv_block(p1,    F*2,   "enc2");   p2 = keras.layers.MaxPooling2D()(e2)
-    e3 = _conv_block(p2,    F*4,   "enc3");   p3 = keras.layers.MaxPooling2D()(e3)
-    e4 = _conv_block(p3,    F*8,   "enc4");   p4 = keras.layers.MaxPooling2D()(e4)
+    Parameters
+    ----------
+    logits : (B, 1, H, W) raw model output
+    targets : (B, 1, H, W) binary mask
 
-    # ── Bottleneck ────────────────────────────────────────
-    b  = _conv_block(p4, F*16, "bottleneck")
-
-    # ── Decoder ──────────────────────────────────────────
-    d4 = keras.layers.Conv2DTranspose(F*8,  2, strides=2, padding="same")(b)
-    d4 = keras.layers.Concatenate()([d4, e4])
-    d4 = _conv_block(d4, F*8,  "dec4")
-
-    d3 = keras.layers.Conv2DTranspose(F*4,  2, strides=2, padding="same")(d4)
-    d3 = keras.layers.Concatenate()([d3, e3])
-    d3 = _conv_block(d3, F*4,  "dec3")
-
-    d2 = keras.layers.Conv2DTranspose(F*2,  2, strides=2, padding="same")(d3)
-    d2 = keras.layers.Concatenate()([d2, e2])
-    d2 = _conv_block(d2, F*2,  "dec2")
-
-    d1 = keras.layers.Conv2DTranspose(F,    2, strides=2, padding="same")(d2)
-    d1 = keras.layers.Concatenate()([d1, e1])
-    d1 = _conv_block(d1, F,    "dec1")
-
-    # ── Output ────────────────────────────────────────────
-    activation = "sigmoid" if num_classes == 1 else "softmax"
-    outputs = keras.layers.Conv2D(
-        num_classes, 1, activation=activation, name="segmentation_mask"
-    )(d1)
-
-    model = keras.Model(inputs=inputs, outputs=outputs, name="UNet_MedSeg")
-    model.compile(
-        optimizer=keras.optimizers.Adam(1e-4),
-        loss=_dice_loss,
-        metrics=["accuracy", _dice_coeff],
-    )
-    return model
+    Returns
+    -------
+    float — IoU in [0, 1]
+    """
+    with torch.no_grad():
+        probs = torch.sigmoid(logits)
+        preds = (probs > threshold).float()
+        preds_flat = preds.view(-1)
+        targets_flat = targets.view(-1)
+        intersection = (preds_flat * targets_flat).sum()
+        union = preds_flat.sum() + targets_flat.sum() - intersection
+        iou = (intersection + smooth) / (union + smooth)
+        return iou.item()
 
 
-def _dice_coeff(y_true, y_pred, smooth=1.0):
-    """Dice similarity coefficient — standard in medical segmentation."""
-    import tensorflow as tf
-    y_true_f = tf.reshape(tf.cast(y_true, tf.float32), [-1])
-    y_pred_f = tf.reshape(tf.cast(y_pred, tf.float32), [-1])
-    intersection = tf.reduce_sum(y_true_f * y_pred_f)
-    return (2.0 * intersection + smooth) / (
-        tf.reduce_sum(y_true_f) + tf.reduce_sum(y_pred_f) + smooth
-    )
+def build_segmentation_model(
+    config: dict = None,
+) -> BrainSegmentationModel:
+    """
+    Build a segmentation model for brain MRI.
 
+    Parameters
+    ----------
+    config : dict or None
+        Task configuration from config.yaml
 
-def _dice_loss(y_true, y_pred):
-    return 1.0 - _dice_coeff(y_true, y_pred)
+    Returns
+    -------
+    BrainSegmentationModel
+    """
+    encoder = "resnet34"
+    if config:
+        encoder = config.get("backbone", encoder)
 
-
-# ══════════════════════════════════════════════════════════
-#  MOCK SEGMENTATION MODEL
-# ══════════════════════════════════════════════════════════
-
-class MockSegmentationModel:
-    def __init__(
-        self,
-        input_shape=(256, 256, 1),
+    model = BrainSegmentationModel(
+        encoder_name=encoder,
         num_classes=1,
-    ):
-        self.input_shape = input_shape
-        self.num_classes = num_classes
-        self._rng = np.random.default_rng(42)
+        pretrained=(config or {}).get("pretrained", True),
+    )
 
-    def count_params(self):
-        return 31_000_000
-
-    def predict(self, X: np.ndarray, **kwargs) -> np.ndarray:
-        N, H, W = X.shape[:3]
-        # Return a random binary-ish mask
-        masks = self._rng.random((N, H, W, self.num_classes)).astype(np.float32)
-        return (masks > 0.7).astype(np.float32)
-
-    def summary(self, print_fn=print):
-        print_fn(f"MockUNet(input={self.input_shape}, classes={self.num_classes})")
-        print_fn("  Total params: 31,000,000 (mock)")
-
-    def fit(self, *args, **kwargs):
-        return type("History", (), {"history": {"loss": [0.4, 0.3], "accuracy": [0.8, 0.85]}})()
+    model.summary()
+    return model

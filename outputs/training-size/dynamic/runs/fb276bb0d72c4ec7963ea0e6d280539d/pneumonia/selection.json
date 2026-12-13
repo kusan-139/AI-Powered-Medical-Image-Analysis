@@ -1,0 +1,204 @@
+{
+  "actions": {
+    "n1024": {
+      "action": "reused",
+      "source": "outputs\\training-size\\20261212\\pneumonia\\n1024"
+    },
+    "r70": {
+      "action": "reused",
+      "source": "outputs\\training-size\\20261212\\pneumonia\\r70"
+    },
+    "r80": {
+      "action": "reused",
+      "source": "outputs\\training-size\\20261212\\pneumonia\\r80"
+    }
+  },
+  "config": {
+    "batch": 8,
+    "loss_weights": [
+      1.2601433992385864,
+      0.7398566007614136
+    ],
+    "normalization": "frozen",
+    "optimizer": "AdamW",
+    "positive_weight": 0.5871210098266602,
+    "preprocessing": {
+      "channels": "grayscale_replicated",
+      "decode": "PIL_RGB_uint8_no_orientation_rewrite",
+      "mask_interpolation": "nearest",
+      "normalization": "ImageNet",
+      "quality_min_range": 10,
+      "quality_min_side": 32,
+      "quality_min_std": 2.0,
+      "resize": "aspect_preserving_zero_letterbox",
+      "size": [
+        224,
+        224
+      ],
+      "task": "pneumonia",
+      "version": "medical-raster-v3"
+    },
+    "presentations": 2484,
+    "rate": 3e-06,
+    "recipe_sha256": "16abafabdb37b46dc3c6ec20e5caa39adbb523421b0336a280da84573194d9e5",
+    "stopping": "fixed updates",
+    "weight_decay": 0.0001
+  },
+  "counts": {
+    "calibration": {
+      "groups": 318,
+      "units": 604
+    },
+    "historical": {
+      "groups": 431,
+      "units": 621
+    },
+    "n1024": {
+      "groups": 801,
+      "units": 1024
+    },
+    "pool": {
+      "groups": 2014,
+      "units": 3979
+    },
+    "r70": {
+      "groups": 1043,
+      "units": 1449
+    },
+    "r80": {
+      "groups": 1529,
+      "units": 2484
+    },
+    "validation": {
+      "groups": 318,
+      "units": 623
+    }
+  },
+  "device": "NVIDIA GeForce RTX 5060",
+  "ranking": {
+    "deciding_metric": "specificity_at_98_sensitivity",
+    "order": [
+      "r70",
+      "n1024",
+      "r80"
+    ],
+    "runner_up": "n1024",
+    "values": {
+      "n1024": {
+        "AUROC": 0.9976299509922071,
+        "smaller_training_size": -1024,
+        "specificity_at_98_sensitivity": 0.9814814814814815
+      },
+      "r70": {
+        "AUROC": 0.9973621488444337,
+        "smaller_training_size": -1449,
+        "specificity_at_98_sensitivity": 0.9876543209876543
+      },
+      "r80": {
+        "AUROC": 0.9973085884148791,
+        "smaller_training_size": -2484,
+        "specificity_at_98_sensitivity": 0.9814814814814815
+      }
+    },
+    "winner": "r70"
+  },
+  "seed": 2026,
+  "selected": "r70",
+  "source": "models\\saved\\pneumonia_best.pt",
+  "task": "pneumonia",
+  "torch": "2.11.0+cu128",
+  "trials": {
+    "n1024": {
+      "encoder_change": 0.001082409406080842,
+      "signature": {
+        "budget": 2484,
+        "ids": "2726a82a21c4be523717213c1f6ebf72a39d8a52440ed08ce93c56902a39b8f2",
+        "manifest": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 3e-06,
+        "recipe": "16abafabdb37b46dc3c6ec20e5caa39adbb523421b0336a280da84573194d9e5",
+        "script": "7d22270129b72863a5c0c8294d543a4b2c129558d1f9a156b7db2ac7657fc5a7",
+        "source": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92"
+      },
+      "train_loss": 0.00971003124601447,
+      "units": 1024,
+      "updates": 311,
+      "validation": {
+        "accuracy": 0.9791332263242376,
+        "auc": 0.9976299509922071,
+        "macro_f1": 0.9733610938430215,
+        "rank": [
+          0.9814814814814815,
+          0.9976299509922071
+        ],
+        "specificity": 0.9814814814814815
+      },
+      "weights": "cbe381c5f3ccd02c7df3bd74a625c705275a8863bbdb62b2f7f058773a05ccb8"
+    },
+    "r70": {
+      "encoder_change": 0.0011937818489968777,
+      "signature": {
+        "budget": 2484,
+        "ids": "ada3df584d9aa8d781dbf137aa382de27ddc93b1e0dcf80cf1dce067657ed050",
+        "manifest": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 3e-06,
+        "recipe": "16abafabdb37b46dc3c6ec20e5caa39adbb523421b0336a280da84573194d9e5",
+        "script": "7d22270129b72863a5c0c8294d543a4b2c129558d1f9a156b7db2ac7657fc5a7",
+        "source": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92"
+      },
+      "train_loss": 0.0066672984537874715,
+      "units": 1449,
+      "updates": 311,
+      "validation": {
+        "accuracy": 0.9823434991974318,
+        "auc": 0.9973621488444337,
+        "macro_f1": 0.9773727568388556,
+        "rank": [
+          0.9876543209876543,
+          0.9973621488444337
+        ],
+        "specificity": 0.9876543209876543
+      },
+      "weights": "9f3d88a7e5a51ba0b6159b15cf66f4d461b50be78aad3de0aba6489d5b6e5da2"
+    },
+    "r80": {
+      "encoder_change": 0.0016328521305695176,
+      "signature": {
+        "budget": 2484,
+        "ids": "a69cc01cf618472248d5becc8b34aca2d3070125dc78985400152f15b642ac4e",
+        "manifest": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 3e-06,
+        "recipe": "16abafabdb37b46dc3c6ec20e5caa39adbb523421b0336a280da84573194d9e5",
+        "script": "7d22270129b72863a5c0c8294d543a4b2c129558d1f9a156b7db2ac7657fc5a7",
+        "source": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92"
+      },
+      "train_loss": 0.008733016706462177,
+      "units": 2484,
+      "updates": 311,
+      "validation": {
+        "accuracy": 0.971107544141252,
+        "auc": 0.9973085884148791,
+        "macro_f1": 0.963460886791961,
+        "rank": [
+          0.9814814814814815,
+          0.9973085884148791
+        ],
+        "specificity": 0.9814814814814815
+      },
+      "weights": "a1a1718382781401cbd122b5d7328dfc1c965d0e31f73814fdb6cb194ed9f67f"
+    }
+  },
+  "validation_start": {
+    "accuracy": 0.9823434991974318,
+    "auc": 0.9971612972336038,
+    "macro_f1": 0.9773727568388556,
+    "rank": [
+      0.9876543209876543,
+      0.9971612972336038
+    ],
+    "specificity": 0.9876543209876543
+  },
+  "weights": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92"
+}

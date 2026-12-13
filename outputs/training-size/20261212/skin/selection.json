@@ -1,0 +1,137 @@
+{
+  "counts": {
+    "calibration": {
+      "groups": 669,
+      "units": 669
+    },
+    "historical": {
+      "groups": 1117,
+      "units": 1117
+    },
+    "n1024": {
+      "groups": 1024,
+      "units": 1024
+    },
+    "pool": {
+      "groups": 4906,
+      "units": 4906
+    },
+    "r70": {
+      "groups": 2606,
+      "units": 2606
+    },
+    "r80": {
+      "groups": 4468,
+      "units": 4468
+    },
+    "validation": {
+      "groups": 760,
+      "units": 760
+    }
+  },
+  "device": "NVIDIA GeForce RTX 5060",
+  "seed": 2026,
+  "selected": "r70",
+  "source": "models\\saved\\skin_best.pt",
+  "task": "skin",
+  "torch": "2.11.0+cu128",
+  "trials": {
+    "n1024": {
+      "encoder_change": 0.0019653153140097857,
+      "signature": {
+        "budget": 4468,
+        "ids": "f1c23b11c1abd30f11dcd60506da263d7dbae8aa854e10f86f901d30c5cba97c",
+        "manifest": "64e7c1684179a511907c122d22405579febaddb38a979df458dd985c3ed28344",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 5e-06,
+        "script": "713ac8c21b0717c00ca6a94ba1d91751951b79d4716c783cd4f483ff2a8eac95",
+        "source": "1c44e40f610450098e2f021177b1ac57e692ca3afe7ab3bd698f168a847c2a06"
+      },
+      "train_loss": 0.055900749504388884,
+      "units": 1024,
+      "updates": 559,
+      "validation": {
+        "accuracy": 0.8302631578947368,
+        "fp": 69,
+        "macro_f1": 0.642092171408016,
+        "rank": [
+          1,
+          53,
+          -69,
+          0.642092171408016
+        ],
+        "tp": 53
+      },
+      "weights": "88cbe91316158bc1868306d69f0192a9a39e6dae202120089dc8d1779a01178a"
+    },
+    "r70": {
+      "encoder_change": 0.0023672813549637794,
+      "signature": {
+        "budget": 4468,
+        "ids": "990a5bc8ec67de7b415f84829f71673adc6bc6e134b92a8e19a199013c47f7ec",
+        "manifest": "64e7c1684179a511907c122d22405579febaddb38a979df458dd985c3ed28344",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 5e-06,
+        "script": "713ac8c21b0717c00ca6a94ba1d91751951b79d4716c783cd4f483ff2a8eac95",
+        "source": "1c44e40f610450098e2f021177b1ac57e692ca3afe7ab3bd698f168a847c2a06"
+      },
+      "train_loss": 0.07722734071101083,
+      "units": 2606,
+      "updates": 559,
+      "validation": {
+        "accuracy": 0.8618421052631579,
+        "fp": 69,
+        "macro_f1": 0.6862467308332644,
+        "rank": [
+          1,
+          53,
+          -69,
+          0.6862467308332644
+        ],
+        "tp": 53
+      },
+      "weights": "5e8115345960924c36b3e8826058ebee0e5ba512d057845679c9b11b6e9c045f"
+    },
+    "r80": {
+      "encoder_change": 0.0020974252838641405,
+      "signature": {
+        "budget": 4468,
+        "ids": "56bbca98b88e865642aae7b961dd9deec6d7e6e6891a55c85ea4e6e5264263c7",
+        "manifest": "64e7c1684179a511907c122d22405579febaddb38a979df458dd985c3ed28344",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 5e-06,
+        "script": "713ac8c21b0717c00ca6a94ba1d91751951b79d4716c783cd4f483ff2a8eac95",
+        "source": "1c44e40f610450098e2f021177b1ac57e692ca3afe7ab3bd698f168a847c2a06"
+      },
+      "train_loss": 0.09624744001733211,
+      "units": 4468,
+      "updates": 559,
+      "validation": {
+        "accuracy": 0.8486842105263158,
+        "fp": 69,
+        "macro_f1": 0.6600300125881386,
+        "rank": [
+          1,
+          52,
+          -69,
+          0.6600300125881386
+        ],
+        "tp": 52
+      },
+      "weights": "7e6c5b60db891f68aef317436bf2ddc7557afc042b89614d38b37c1a92ac408f"
+    }
+  },
+  "validation_start": {
+    "accuracy": 0.8842105263157894,
+    "fp": 69,
+    "macro_f1": 0.7531183600924249,
+    "rank": [
+      1,
+      51,
+      -69,
+      0.7531183600924249
+    ],
+    "tp": 51
+  },
+  "weights": "1c44e40f610450098e2f021177b1ac57e692ca3afe7ab3bd698f168a847c2a06"
+}

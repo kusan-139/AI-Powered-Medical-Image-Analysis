@@ -1,0 +1,27 @@
+{
+  "arms": {
+    "n1024": {
+      "temperature": 2.16786698660579,
+      "threshold": 0.8216797422467835
+    },
+    "r70": {
+      "temperature": 2.2200859007140252,
+      "threshold": 0.7823454608201723
+    },
+    "r80": {
+      "temperature": 2.3257729895865884,
+      "threshold": 0.44232646781801804
+    },
+    "start": {
+      "source": "dfece8f0d0cdd274ff4a4b612eb3403683494f977888cf630e85d9e12e001632",
+      "temperature": 2.1805413110591045,
+      "threshold": 0.7854028343234172
+    }
+  },
+  "stamp": {
+    "calibration": "5a1392b179abe4aca236751a81c5078e9e34545b779fb1cbc6f9765508a355a9",
+    "evaluator": "a61bfb3cb709ac31c9954f4d90e973f4325986e3c41bc00908cd3c1153cea443",
+    "manifest": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+    "selection": "34abc7132800a22b0c3cf8c16dc891b1d3a31547a9307d21d01cf8a38a8f77a9"
+  }
+}

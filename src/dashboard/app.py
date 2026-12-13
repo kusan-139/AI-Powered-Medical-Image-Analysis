@@ -1,235 +1,267 @@
-"""
-src/dashboard/app.py
-──────────────────────────────────────────────────────────
-Flask web dashboard for the AI Medical Image Analysis System.
-Routes:
-  GET  /           — Landing page
-  GET  /api/demo   — Run demo and return JSON metrics
-  POST /api/predict — Upload image → get prediction JSON
-  GET  /api/status  — System health check
-──────────────────────────────────────────────────────────
-"""
+"""Flask dashboard and prediction API."""
 
-import time
-import json
 import base64
-from pathlib import Path
-from io import BytesIO
-
-from flask import Flask, jsonify, request, send_from_directory
-
-try:
-    from flask_cors import CORS
-    CORS_AVAILABLE = True
-except ImportError:
-    CORS_AVAILABLE = False
-
-import numpy as np
+import json
+import math
 import sys
+from io import BytesIO
+from pathlib import Path
+from random import choice
+from tempfile import TemporaryDirectory
 
-ROOT = Path(__file__).parent.parent.parent
+from flask import Flask, jsonify, render_template, request, send_file
+
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+TASKS = ("pneumonia", "skin", "brain", "oct")
+PROVIDER_URL = 'https://data.mendeley.com/datasets/rscbjbr9sj/3'
+MODEL_DIR = ROOT / "models/saved"
+OUTPUT_DIR = ROOT / "outputs"
+
+
+def sample_filename(path: Path) -> str:
+    return path.with_suffix(".png").name if path.suffix.lower() == ".tif" else path.name
 
 
 def create_app() -> Flask:
-    """Application factory."""
-    app = Flask(
-        __name__,
-        static_folder=str(ROOT / "src" / "dashboard" / "static"),
-        template_folder=str(ROOT / "src" / "dashboard" / "templates"),
-    )
-    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024   # 16 MB upload limit
+    app = Flask(__name__)
+    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
-    if CORS_AVAILABLE:
-        CORS(app)
-
-    # ── Routes ──────────────────────────────────────────
+    @app.errorhandler(413)
+    def upload_too_large(error):
+        return jsonify(error="Upload exceeds the 16 MB request limit."), 413
 
     @app.route("/")
     def index():
-        """Serve the dashboard HTML."""
-        try:
-            from flask import render_template
-            return render_template("index.html")
-        except Exception:
-            return _fallback_html()
+        return render_template("index.html")
 
     @app.route("/api/status")
     def status():
-        return jsonify({
-            "status" : "online",
-            "service": "AI Medical Image Analysis",
-            "version": "1.0.0",
-            "tasks"  : ["pneumonia", "skin", "brain"],
-        })
+        import torch
 
-    @app.route("/api/demo")
-    def demo():
-        """Return mock demo metrics (no model required)."""
-        time.sleep(0.3)   # simulate inference latency
-        return jsonify({
-            "task"      : "pneumonia",
-            "metrics"   : {
-                "accuracy" : 0.9312,
-                "precision": 0.9187,
-                "recall"   : 0.9405,
-                "f1"       : 0.9295,
-                "auc"      : 0.9718,
-            },
-            "confusion_matrix": [[453, 34], [21, 492]],
-            "class_names"     : ["Normal", "Pneumonia"],
-            "n_test_samples"  : 1000,
-            "inference_ms"    : 42,
-        })
+        gpu = {"available": torch.cuda.is_available()}
+        if gpu["available"]:
+            gpu.update(name=torch.cuda.get_device_name(), cuda_version=torch.version.cuda,
+                       vram_gb=round(torch.cuda.get_device_properties(0).total_memory / 1024**3, 1))
+        return jsonify(status="online", version="2.0.0", framework="PyTorch", tasks=TASKS,
+                       gpu=gpu, trained_models=_get_trained_models())
+
+    @app.route("/api/models")
+    def models_info():
+        return jsonify(_get_trained_models())
+
+    @app.get("/api/sample/<task>")
+    def sample(task):
+        from PIL import Image
+
+        from data.manifests import load_data
+        try:
+            candidates = [Path(path) for path in load_data(task)['test']['images']] if task in TASKS else []
+        except (OSError, ValueError):
+            candidates = []
+        if not candidates:
+            return jsonify(error="No example image is available for this task."), 404
+
+        previous = request.args.get("exclude")
+        available = [path for path in candidates if sample_filename(path) != previous]
+        available = available or candidates
+        from preprocessing.preprocess import decode, validate_image
+        while available:
+            path = choice(available)
+            try:
+                validate_image(decode(path), task, quality=True)
+                break
+            except (OSError, ValueError):
+                available.remove(path)
+        else:
+            return jsonify(error='No example passes the source input-quality checks.'), 404
+        if path.suffix.lower() == ".tif":
+            buffer = BytesIO()
+            with Image.open(path) as image:
+                image.convert("RGB").save(buffer, format="PNG")
+            buffer.seek(0)
+            response = send_file(buffer, mimetype="image/png", download_name=sample_filename(path))
+        else:
+            response = send_file(path)
+        response.cache_control.no_store = True
+        return response
 
     @app.route("/api/predict", methods=["POST"])
     def predict():
-        """Upload an image and get a prediction."""
-        if "file" not in request.files:
-            return jsonify({"error": "No file uploaded"}), 400
-
-        file = request.files["file"]
         task = request.form.get("task", "pneumonia")
+        file = request.files.get("file")
+        if task not in TASKS:
+            return jsonify(error="Choose pneumonia, skin, brain, or OCT."), 400
+        if file is None:
+            return jsonify(error="No file uploaded."), 400
+
+        from inference.predictor import Predictor, encode_mask
+        from preprocessing.image_io import read_image
 
         try:
-            from models.cnn_classifier import MockModel
-            from preprocessing.preprocess import preprocess_single_image
-
-            # Read image bytes
-            img_bytes = file.read()
-            img_array = _bytes_to_array(img_bytes)
-
-            if img_array is None:
-                return jsonify({"error": "Invalid image format"}), 400
-
-            tensor = preprocess_single_image(img_array)
-            model  = MockModel(num_classes=2)
-            raw    = model.predict(tensor)
-
-            prob = float(raw[0, 1])
-            cls  = "Pneumonia" if prob >= 0.5 else "Normal"
-            conf = prob if prob >= 0.5 else 1 - prob
-
-            # Generate base64 Grad-CAM thumbnail
-            gradcam_b64 = _generate_gradcam_b64(tensor[0])
-
-            return jsonify({
-                "task"      : task,
-                "class"     : cls,
-                "confidence": round(conf, 4),
-                "gradcam_b64": gradcam_b64,
-                "model"     : "MobileNetV2 (Demo)",
-            })
-
-        except Exception as e:
-            return jsonify({"error": str(e)}), 500
+            image = read_image(file.read(), file.filename or "")
+            from preprocessing.preprocess import validate_image
+            validate_image(image, task, quality=True)
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
+        except RuntimeError as error:
+            return jsonify(error=str(error)), 503
+        try:
+            predictor = Predictor(task, MODEL_DIR / f"{task}_best.pt")
+            result = predictor.predict_image(image)
+            result["model"] = predictor.config.get("backbone", task)
+            if task == "brain":
+                result["mask_b64"] = base64.b64encode(encode_mask(result.pop("mask"))).decode("ascii")
+            else:
+                with TemporaryDirectory() as temp:
+                    predictor.add_gradcam(image, result, Path(temp) / "gradcam.png")
+                    path = result.pop("gradcam_path", None)
+                    result["gradcam_b64"] = base64.b64encode(Path(path).read_bytes()).decode("ascii") if path else ""
+            return jsonify(result)
+        except (FileNotFoundError, ValueError) as error:
+            return jsonify(error=str(error)), 503
+        except Exception:
+            app.logger.exception("Prediction failed for %s", task)
+            return jsonify(error="Prediction failed. See the server log for details."), 500
 
     @app.route("/api/datasets")
     def datasets():
         """Return dataset info used in this project."""
+        from data.manifests import load_manifest_audit
+
+        def source_size(task):
+            try:
+                audit = load_manifest_audit(task)
+                return f"{sum(row['images'] for row in audit['counts'].values()):,} source images"
+            except (OSError, ValueError):
+                return 'Manifest preparation required'
+
         return jsonify([
             {
-                "name"  : "Chest X-Ray14 (Pneumonia)",
-                "size"  : "5,863 images",
-                "source": "Kaggle / NIH",
-                "url"   : "https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia",
-                "task"  : "Binary Classification",
+                "name": "Chest X-Ray (Pneumonia)",
+                "size": source_size('pneumonia'),
+                "source": "Mendeley Data",
+                "url": PROVIDER_URL,
+                "task": "Binary Classification",
+                "classes": ["Normal", "Pneumonia"],
             },
             {
-                "name"  : "HAM10000 (Skin Lesion)",
-                "size"  : "10,015 images",
+                "name": "Retinal OCT",
+                "size": source_size('oct'),
+                "source": "Mendeley Data",
+                "url": PROVIDER_URL,
+                "task": "4-class Classification",
+                "classes": ["CNV", "DME", "DRUSEN", "NORMAL"],
+            },
+            {
+                "name": "HAM10000 (Skin Lesion)",
+                "size": "10,015 images",
                 "source": "Kaggle / ISIC",
-                "url"   : "https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000",
-                "task"  : "7-class Classification",
+                "url": "https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000",
+                "task": "7-class Classification",
+                "classes": ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"],
             },
             {
-                "name"  : "BraTS 2021 (Brain MRI)",
-                "size"  : "1,251 cases",
-                "source": "RSNA / Synapse",
-                "url"   : "https://www.synapse.org/#!Synapse:syn27046444",
-                "task"  : "Semantic Segmentation",
+                "name": "LGG Segmentation (Brain MRI)",
+                "size": "3,929 slices / 110 patients",
+                "source": "Kaggle / TCIA",
+                "url": "https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation",
+                "task": "Binary Segmentation",
+                "classes": ["Background", "Tumor"],
             },
         ])
+
+    @app.route("/api/evaluate/<task>")
+    def evaluate(task):
+        if task == 'oct':
+            from evaluation.oct_release import reviewed_report
+            try:
+                return jsonify(reviewed_report(MODEL_DIR / 'oct_best.pt'))
+            except ValueError as error:
+                return jsonify(error=str(error)), 404
+        if task not in TASKS:
+            return jsonify(error="Unknown task."), 400
+        model_path = MODEL_DIR / f"{task}_best.pt"
+        if not model_path.is_file():
+            return jsonify(error=f"No saved model for {task}."), 404
+
+        from models.checkpoint import checkpoint_digest
+
+        metadata = _read_json(MODEL_DIR / f"{task}_model.json") or {}
+        if metadata.get("pipeline_version") != "repair-v3":
+            return jsonify(error="Legacy evaluation superseded by the data audit. Corrected training/evaluation is required."), 404
+        digest = checkpoint_digest(model_path)
+        from data.manifests import load_manifest_audit
+        try:
+            audit = load_manifest_audit(task)
+        except (OSError, ValueError):
+            return jsonify(error="Prepare the current dataset and train a matching model."), 404
+        for path in sorted((OUTPUT_DIR / "reports").glob(f"{task}_eval_*.json"), reverse=True):
+            report = _read_json(path)
+            if not report or report.get("pipeline_version") != "repair-v3" or report.get("task") != task or report.get("checkpoint_sha256") != digest:
+                continue
+            if report.get("manifest_sha256") != audit["sha256"]:
+                continue
+            if task != "brain" and sum(map(sum, report.get("confusion_matrix", []))) != report.get("n_samples"):
+                continue
+            return jsonify(report)
+        return jsonify(error=f"No evaluation for the current {task} checkpoint. Run the evaluation CLI."), 404
+
+    @app.route("/api/history/<task>")
+    def history(task):
+        if task not in TASKS:
+            return jsonify(error="Unknown task."), 400
+        metadata = _read_json(MODEL_DIR / f"{task}_model.json") or {}
+        if metadata.get("pipeline_version") != "repair-v3":
+            return jsonify(error="Legacy training history is superseded."), 404
+        from data.manifests import digest
+        if not _get_trained_models()[task]['trained']:
+            return jsonify(error='Train a model on the current dataset to view its history.'), 404
+        history_path = OUTPUT_DIR / 'plots' / f'{task}_history.json'
+        provenance = _read_json(OUTPUT_DIR / 'plots' / f'{task}_history_provenance.json') or {}
+        if not history_path.is_file() or not (MODEL_DIR / f'{task}_best.pt').is_file() or provenance.get('checkpoint_sha256') != digest(MODEL_DIR / f'{task}_best.pt') or provenance.get('history_sha256') != digest(history_path):
+            return jsonify(error='Training history does not match the current artifact.'), 404
+        history = _read_json(history_path)
+        if not history or not all(math.isfinite(value) for series in history.values() for value in series):
+            return jsonify(error=f"No valid training history for {task}."), 404
+        return jsonify(history)
 
     return app
 
 
-# ──────────────────────────────────────────────────────────
-def _bytes_to_array(img_bytes):
+def _read_json(path):
     try:
-        import cv2
-        buf = np.frombuffer(img_bytes, dtype=np.uint8)
-        img = cv2.imdecode(buf, cv2.IMREAD_COLOR)
-        if img is None:
-            return None
-        return cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
-    except Exception:
-        pass
-    try:
-        from PIL import Image
-        img = Image.open(BytesIO(img_bytes)).convert("RGB")
-        return np.array(img, dtype=np.float32) / 255.0
-    except Exception:
+        result = json.loads(path.read_text(encoding="utf-8"))
+        return result if isinstance(result, dict) else None
+    except (OSError, ValueError):
         return None
 
 
-def _generate_gradcam_b64(image: np.ndarray) -> str:
-    """Generate a tiny Grad-CAM PNG and return as base64 string."""
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        import matplotlib.cm as cmap_module
+def _get_trained_models():
+    from models.checkpoint import checkpoint_digest
+    from data.manifests import load_manifest_audit
 
-        H, W = image.shape[:2]
-        rng  = np.random.default_rng(7)
-        hmap = np.zeros((H, W), dtype=np.float32)
-        for _ in range(3):
-            cx, cy = rng.integers(40, W - 40), rng.integers(40, H - 40)
-            r = rng.integers(15, 55)
-            y_, x_ = np.ogrid[:H, :W]
-            blob = np.exp(-((x_ - cx)**2 + (y_ - cy)**2) / (2 * r**2))
-            hmap = np.maximum(hmap, blob)
-        hmap /= hmap.max() + 1e-8
-
-        colormap = cmap_module.get_cmap("jet")
-        heat_rgb = colormap(hmap)[:, :, :3].astype(np.float32)
-
-        img_vis = image.clip(0, 1)
-        overlay = (img_vis * 0.55 + heat_rgb * 0.45).clip(0, 1)
-
-        buf = BytesIO()
-        fig, axes = plt.subplots(1, 3, figsize=(12, 4))
-        fig.patch.set_facecolor("#0F172A")
-        for ax, im, title in zip(
-            axes,
-            [img_vis, heat_rgb, overlay],
-            ["Original", "Heatmap", "Overlay"],
-        ):
-            ax.imshow(im)
-            ax.set_title(title, color="white", fontsize=10)
-            ax.axis("off")
-        plt.tight_layout()
-        plt.savefig(buf, format="png", dpi=80, bbox_inches="tight",
-                    facecolor=fig.get_facecolor())
-        plt.close()
-        buf.seek(0)
-        return base64.b64encode(buf.read()).decode("utf-8")
-
-    except Exception:
-        return ""
-
-
-def _fallback_html():
-    return """<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>AI Medical Analysis</title>
-<style>body{background:#0F172A;color:#E2E8F0;font-family:sans-serif;
-display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}
-.card{background:#1E293B;padding:40px;border-radius:16px;max-width:500px;text-align:center;}
-h1{color:#38BDF8;}p{color:#94A3B8;}</style></head>
-<body><div class="card">
-<h1>🧠 AI Medical Image Analysis</h1>
-<p>Dashboard is running. API endpoints available at /api/*</p>
-<p><a href="/api/demo" style="color:#38BDF8;">View Demo Metrics</a></p>
-</div></body></html>"""
+    models = {}
+    for task in TASKS:
+        path = MODEL_DIR / f"{task}_best.pt"
+        metadata = _read_json(MODEL_DIR / f"{task}_model.json") or {}
+        present = path.is_file()
+        try:
+            audit = load_manifest_audit(task) if present else {}
+        except (OSError, ValueError):
+            audit = {}
+        current = bool(audit) and metadata.get('manifest_sha256') == audit.get('sha256')
+        if task == 'oct' and current:
+            from evaluation.oct_release import reviewed_report
+            try:
+                reviewed_report(path, metadata)
+            except ValueError:
+                current = False
+        models[task] = {
+            "trained": present and current and metadata.get("pipeline_version") == "repair-v3" and metadata.get("checkpoint_sha256") == checkpoint_digest(path),
+            "training_status": metadata.get("training_status") if current else "No published model for the active dataset",
+            "checkpoint_present": present,
+            "backbone": metadata.get("backbone") if current else None,
+            "best_metric": metadata.get("best_val_metric") if current else None,
+        }
+    return models

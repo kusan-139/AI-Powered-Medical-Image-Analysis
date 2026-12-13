@@ -1,0 +1,282 @@
+{
+  "actions": {
+    "n1024": {
+      "action": "reused",
+      "source": "outputs\\training-size\\20261212\\brain\\n1024"
+    },
+    "r70": {
+      "action": "reused",
+      "source": "outputs\\training-size\\20261212\\brain\\r70"
+    },
+    "r80": {
+      "action": "reused",
+      "source": "outputs\\training-size\\20261212\\brain\\r80"
+    }
+  },
+  "config": {
+    "batch": 8,
+    "loss_weights": [],
+    "normalization": "frozen",
+    "optimizer": "AdamW",
+    "positive_weight": 1.3315751552581787,
+    "preprocessing": {
+      "channels": "source_three_sequence_RGB_order",
+      "decode": "PIL_RGB_uint8_no_orientation_rewrite",
+      "mask_interpolation": "nearest",
+      "normalization": "per_channel_nonzero_p1_p99",
+      "quality_min_range": 10,
+      "quality_min_side": 32,
+      "quality_min_std": 2.0,
+      "resize": "aspect_preserving_zero_letterbox",
+      "size": [
+        256,
+        256
+      ],
+      "task": "brain",
+      "version": "medical-raster-v3"
+    },
+    "presentations": 2392,
+    "rate": 5e-06,
+    "recipe_sha256": "16abafabdb37b46dc3c6ec20e5caa39adbb523421b0336a280da84573194d9e5",
+    "stopping": "fixed updates",
+    "weight_decay": 0.0001
+  },
+  "counts": {
+    "calibration": {
+      "groups": 8,
+      "units": 255
+    },
+    "historical": {
+      "groups": 17,
+      "units": 598
+    },
+    "n1024": {
+      "groups": 76,
+      "units": 1024
+    },
+    "pool": {
+      "groups": 76,
+      "units": 2762
+    },
+    "r70": {
+      "groups": 76,
+      "units": 1395
+    },
+    "r80": {
+      "groups": 76,
+      "units": 2392
+    },
+    "validation": {
+      "groups": 9,
+      "units": 314
+    }
+  },
+  "device": "NVIDIA GeForce RTX 5060",
+  "ranking": {
+    "deciding_metric": "mean_patient_Dice",
+    "order": [
+      "r70",
+      "r80",
+      "n1024"
+    ],
+    "runner_up": "r80",
+    "values": {
+      "n1024": {
+        "fewer_missed": 0,
+        "fewer_small_missed": 0,
+        "mean_patient_Dice": 0.7669219049701805,
+        "p10_patient_Dice": 0.5886121199590815,
+        "smaller_training_size": -1024,
+        "within_FP_cap": 1
+      },
+      "r70": {
+        "fewer_missed": 0,
+        "fewer_small_missed": 0,
+        "mean_patient_Dice": 0.7714207377821328,
+        "p10_patient_Dice": 0.5916302021192019,
+        "smaller_training_size": -1395,
+        "within_FP_cap": 1
+      },
+      "r80": {
+        "fewer_missed": 0,
+        "fewer_small_missed": 0,
+        "mean_patient_Dice": 0.7677470387905463,
+        "p10_patient_Dice": 0.5903251970177011,
+        "smaller_training_size": -2392,
+        "within_FP_cap": 1
+      }
+    },
+    "winner": "r70"
+  },
+  "seed": 2026,
+  "selected": "r70",
+  "source": "models\\saved\\brain_best.pt",
+  "task": "brain",
+  "torch": "2.11.0+cu128",
+  "trials": {
+    "n1024": {
+      "encoder_change": 0.007630799897015095,
+      "signature": {
+        "budget": 2392,
+        "ids": "9dec00a92d0fada44f82116b9003624546916ec609fba791b6fede891d9ae7b6",
+        "manifest": "5d9efbb9c7031d0ac76e3ee69493fd1481d19ba7514ba4a5cb5caca880c29d37",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 5e-06,
+        "recipe": "16abafabdb37b46dc3c6ec20e5caa39adbb523421b0336a280da84573194d9e5",
+        "script": "7d22270129b72863a5c0c8294d543a4b2c129558d1f9a156b7db2ac7657fc5a7",
+        "source": "0260d2628aeb65416c7324fd6989e13bc3954a512a94da03b4875d57f8f9538a"
+      },
+      "train_loss": 0.02201604537640074,
+      "units": 1024,
+      "updates": 299,
+      "validation": {
+        "denominator": 299253,
+        "empty_positive": 10,
+        "fp": 23814,
+        "intersection": 120228,
+        "lesions": 9,
+        "mean_fp_per_scan": 2646.0,
+        "mean_patient_dice": 0.7669219049701805,
+        "missed": 0,
+        "missed_scans": 0,
+        "missed_small": 0,
+        "negative_fp": 10,
+        "nonempty_no_overlap": 0,
+        "p10_patient_dice": 0.5886121199590815,
+        "patients": 9,
+        "positive_scans": 9,
+        "positive_slices": 96,
+        "rank": [
+          1,
+          0,
+          0,
+          0.7669219049701805,
+          0.5886121199590815
+        ],
+        "scans": 9,
+        "slices": 314,
+        "small": 0
+      },
+      "weights": "e6eef5defe1981f3e1fd80b60e07a6cdf14d95b9ca3506ac55bbbf133ac212d1"
+    },
+    "r70": {
+      "encoder_change": 0.008716383948922157,
+      "signature": {
+        "budget": 2392,
+        "ids": "5a1c6ef132819fe55dedb901a694b10fd37546de1d3199e3b3db4c151c3f0c0b",
+        "manifest": "5d9efbb9c7031d0ac76e3ee69493fd1481d19ba7514ba4a5cb5caca880c29d37",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 5e-06,
+        "recipe": "16abafabdb37b46dc3c6ec20e5caa39adbb523421b0336a280da84573194d9e5",
+        "script": "7d22270129b72863a5c0c8294d543a4b2c129558d1f9a156b7db2ac7657fc5a7",
+        "source": "0260d2628aeb65416c7324fd6989e13bc3954a512a94da03b4875d57f8f9538a"
+      },
+      "train_loss": 0.02207322160090879,
+      "units": 1395,
+      "updates": 299,
+      "validation": {
+        "denominator": 299678,
+        "empty_positive": 10,
+        "fp": 23525,
+        "intersection": 120942,
+        "lesions": 9,
+        "mean_fp_per_scan": 2613.8888888888887,
+        "mean_patient_dice": 0.7714207377821328,
+        "missed": 0,
+        "missed_scans": 0,
+        "missed_small": 0,
+        "negative_fp": 8,
+        "nonempty_no_overlap": 0,
+        "p10_patient_dice": 0.5916302021192019,
+        "patients": 9,
+        "positive_scans": 9,
+        "positive_slices": 96,
+        "rank": [
+          1,
+          0,
+          0,
+          0.7714207377821328,
+          0.5916302021192019
+        ],
+        "scans": 9,
+        "slices": 314,
+        "small": 0
+      },
+      "weights": "d28178b2e30caaa52e40ef39c5fe552ae1c9317f97a6dae58516fb5abbbe720e"
+    },
+    "r80": {
+      "encoder_change": 0.007987014949321747,
+      "signature": {
+        "budget": 2392,
+        "ids": "81f8be78bd997889b16b328ea7c1cc082e652242d8884556347074e5b3a93b55",
+        "manifest": "5d9efbb9c7031d0ac76e3ee69493fd1481d19ba7514ba4a5cb5caca880c29d37",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 5e-06,
+        "recipe": "16abafabdb37b46dc3c6ec20e5caa39adbb523421b0336a280da84573194d9e5",
+        "script": "7d22270129b72863a5c0c8294d543a4b2c129558d1f9a156b7db2ac7657fc5a7",
+        "source": "0260d2628aeb65416c7324fd6989e13bc3954a512a94da03b4875d57f8f9538a"
+      },
+      "train_loss": 0.024016514746047605,
+      "units": 2392,
+      "updates": 299,
+      "validation": {
+        "denominator": 301404,
+        "empty_positive": 11,
+        "fp": 24477,
+        "intersection": 121716,
+        "lesions": 9,
+        "mean_fp_per_scan": 2719.6666666666665,
+        "mean_patient_dice": 0.7677470387905463,
+        "missed": 0,
+        "missed_scans": 0,
+        "missed_small": 0,
+        "negative_fp": 11,
+        "nonempty_no_overlap": 0,
+        "p10_patient_dice": 0.5903251970177011,
+        "patients": 9,
+        "positive_scans": 9,
+        "positive_slices": 96,
+        "rank": [
+          1,
+          0,
+          0,
+          0.7677470387905463,
+          0.5903251970177011
+        ],
+        "scans": 9,
+        "slices": 314,
+        "small": 0
+      },
+      "weights": "999887eafa87fa49537a7792076e3a4390322653cdcd45a00a87c22e39587a01"
+    }
+  },
+  "validation_start": {
+    "denominator": 302186,
+    "empty_positive": 9,
+    "fp": 24993,
+    "intersection": 121982,
+    "lesions": 9,
+    "mean_fp_per_scan": 2777.0,
+    "mean_patient_dice": 0.7678455217965743,
+    "missed": 0,
+    "missed_scans": 0,
+    "missed_small": 0,
+    "negative_fp": 22,
+    "nonempty_no_overlap": 0,
+    "p10_patient_dice": 0.593037009593301,
+    "patients": 9,
+    "positive_scans": 9,
+    "positive_slices": 96,
+    "rank": [
+      1,
+      0,
+      0,
+      0.7678455217965743,
+      0.593037009593301
+    ],
+    "scans": 9,
+    "slices": 314,
+    "small": 0
+  },
+  "weights": "0260d2628aeb65416c7324fd6989e13bc3954a512a94da03b4875d57f8f9538a"
+}

@@ -1,0 +1,14 @@
+{
+  "pneumonia": {
+    "served_sha256": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92",
+    "policy_sha256": "dfece8f0d0cdd274ff4a4b612eb3403683494f977888cf630e85d9e12e001632"
+  },
+  "skin": {
+    "served_sha256": "1c44e40f610450098e2f021177b1ac57e692ca3afe7ab3bd698f168a847c2a06",
+    "policy_sha256": "2e2a977dbc5440d9997c15a2e508bb2b1f088d57927c439db41eeb23d38e00e0"
+  },
+  "brain": {
+    "served_sha256": "0260d2628aeb65416c7324fd6989e13bc3954a512a94da03b4875d57f8f9538a",
+    "policy_sha256": "46e0ce6789e1ed9c94763f091fc804fe5da9b09986c76adc30c5ffc4a7e6b38e"
+  }
+}

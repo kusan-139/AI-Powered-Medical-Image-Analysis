@@ -1,0 +1,14 @@
+{
+  "dice": 0.7183,
+  "dice_std": 0.4109,
+  "dice_foreground": 0.3726,
+  "n_foreground_slices": 192,
+  "iou": 0.6934,
+  "iou_std": 0.4183,
+  "pixel_accuracy": 0.9914,
+  "n_samples": 598,
+  "task": "brain",
+  "eval_time_s": 43.83,
+  "model_path": "models\\saved\\brain_best.pt",
+  "checkpoint_sha256": "da6fb2260ed59960294bb0b59ac25d8d948788deef3a4620d819563b00308133"
+}

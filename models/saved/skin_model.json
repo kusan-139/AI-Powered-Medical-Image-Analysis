@@ -1,0 +1,9 @@
+{
+  "backbone": "efficientnet_b1",
+  "best_val_metric": 0.7220224767125736,
+  "checkpoint_sha256": "1c44e40f610450098e2f021177b1ac57e692ca3afe7ab3bd698f168a847c2a06",
+  "manifest_sha256": "64e7c1684179a511907c122d22405579febaddb38a979df458dd985c3ed28344",
+  "pipeline_version": "repair-v3",
+  "report": "C:\\Users\\kusan\\Desktop\\AI-Powered Medical Image Analysis\\outputs\\reports\\skin_eval_repair_v3.json",
+  "training_status": "validation early stopping"
+}

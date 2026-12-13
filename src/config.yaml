@@ -1,61 +1,108 @@
-# ============================================================
-# src/config.yaml
-# Master configuration for AI Medical Image Analysis System
-# ============================================================
-
+seed: 42
 model:
-  backbone: mobilenet_v2            # mobilenet_v2 | resnet50 | efficientnet_b0 | custom
-  pretrained: true                  # Use ImageNet weights
-  input_size: [224, 224, 3]
-  dropout: 0.4
-
+  pretrained: true
+  input_size:
+  - 224
+  - 224
+  - 3
+  dropout: 0.3
 training:
-  epochs: 25
-  batch_size: 32
+  epochs: null
+  max_minutes: null
   learning_rate: 0.0001
-  optimizer: adam
-  scheduler: cosine                 # cosine | step | plateau
-  early_stopping_patience: 5
-  mixed_precision: false            # Enable if on GPU
-
+  weight_decay: 0.0001
+  scheduler: plateau
+  scheduler_patience: 2
+  min_epochs: 6
+  min_delta: 0.002
+  early_stopping_patience: 8
+  mixed_precision: true
+  gradient_clip_norm: 1.0
 data:
   augmentation: true
   val_split: 0.15
-  test_split: 0.10
-  num_workers: 4
-  cache: false
-
+  test_split: 0.1
+  num_workers: 0
+  pin_memory: true
+  prefetch_factor: 2
 paths:
-  data_dir:    data/
-  models_dir:  models/saved/
+  data_dir: data/
+  raw_dir: data/raw/
+  processed_dir: data/processed/
+  models_dir: models/saved/
+  checkpoints_dir: models/checkpoints/
   outputs_dir: outputs/
-  logs_dir:    logs/
-
+  logs_dir: logs/
 tasks:
   pneumonia:
     enabled: true
     dataset: chest_xray
+    data_path: data/raw/chest_xray_v2
     num_classes: 2
-    class_names: [Normal, Pneumonia]
+    class_names:
+    - Normal
+    - Pneumonia
+    backbone: efficientnet_b2
+    input_size:
+    - 224
+    - 224
+    batch_size: 16
     threshold: 0.5
+    loss: bce_with_logits
+    use_class_weights: true
   skin:
     enabled: true
     dataset: ham10000
+    data_path: data/raw/skin_lesion
     num_classes: 7
-    class_names: [mel, nv, bcc, akiec, bkl, df, vasc]
+    class_names:
+    - akiec
+    - bcc
+    - bkl
+    - df
+    - mel
+    - nv
+    - vasc
+    backbone: efficientnet_b1
+    input_size:
+    - 224
+    - 224
+    batch_size: 16
     threshold: 0.5
+    loss: weighted_cross_entropy
+    focal_gamma: 2.0
+    use_class_weights: true
+  oct:
+    enabled: true
+    dataset: retinal_oct
+    data_path: data/raw/OCT
+    num_classes: 4
+    class_names: [CNV, DME, DRUSEN, NORMAL]
+    backbone: efficientnet_b0
+    input_size: [224, 224]
+    batch_size: 16
+    use_class_weights: true
   brain:
     enabled: true
-    dataset: brats
+    dataset: lgg_segmentation
+    data_path: data/raw/brain_mri
     num_classes: 1
+    class_names:
+    - Background
+    - Tumor
+    backbone: resnet34
+    input_size:
+    - 256
+    - 256
+    batch_size: 8
     model_type: unet
-
+    loss: dice_bce
+    use_class_weights: false
+    pretrained: false
 explainability:
   gradcam: true
-  lime: false
-  shap: false
-
+  target_layers: last_conv
 dashboard:
-  host: 0.0.0.0
+  host: 127.0.0.1
   port: 5000
   debug: false

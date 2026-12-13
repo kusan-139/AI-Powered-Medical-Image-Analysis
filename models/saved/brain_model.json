@@ -1,0 +1,9 @@
+{
+  "backbone": "resnet34",
+  "best_val_metric": 0.7642886394622737,
+  "checkpoint_sha256": "0260d2628aeb65416c7324fd6989e13bc3954a512a94da03b4875d57f8f9538a",
+  "manifest_sha256": "5d9efbb9c7031d0ac76e3ee69493fd1481d19ba7514ba4a5cb5caca880c29d37",
+  "pipeline_version": "repair-v3",
+  "report": "C:\\Users\\kusan\\Desktop\\AI-Powered Medical Image Analysis\\outputs\\reports\\brain_eval_repair_v3.json",
+  "training_status": "validation early stopping"
+}

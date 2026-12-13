@@ -1,0 +1,417 @@
+{
+  "accuracy": 0.893719806763285,
+  "accuracy_interval": {
+    "groups": 431,
+    "lower": 0.8665222515005124,
+    "method": "95% percentile group bootstrap",
+    "replicates": 300,
+    "upper": 0.9188091482649842
+  },
+  "auc_roc": 0.9858433269285982,
+  "balanced_accuracy": 0.8598191214470284,
+  "calibration": {
+    "brier_multiclass_sum": 0.18959363134728294,
+    "ece_10_equal_width_top_label": 0.08141444962052938,
+    "nll": 0.3829936155781765,
+    "reliability_bins": [
+      {
+        "accuracy": null,
+        "count": 0,
+        "lower": 0.0,
+        "mean_probability": null,
+        "upper": 0.1
+      },
+      {
+        "accuracy": null,
+        "count": 0,
+        "lower": 0.1,
+        "mean_probability": null,
+        "upper": 0.2
+      },
+      {
+        "accuracy": null,
+        "count": 0,
+        "lower": 0.2,
+        "mean_probability": null,
+        "upper": 0.30000000000000004
+      },
+      {
+        "accuracy": null,
+        "count": 0,
+        "lower": 0.30000000000000004,
+        "mean_probability": null,
+        "upper": 0.4
+      },
+      {
+        "accuracy": null,
+        "count": 0,
+        "lower": 0.4,
+        "mean_probability": null,
+        "upper": 0.5
+      },
+      {
+        "accuracy": 0.5714285714285714,
+        "count": 7,
+        "lower": 0.5,
+        "mean_probability": 0.5583197685528241,
+        "upper": 0.6
+      },
+      {
+        "accuracy": 0.6666666666666666,
+        "count": 6,
+        "lower": 0.6000000000000001,
+        "mean_probability": 0.6638426659562684,
+        "upper": 0.7000000000000001
+      },
+      {
+        "accuracy": 0.625,
+        "count": 8,
+        "lower": 0.7000000000000001,
+        "mean_probability": 0.7540168563946121,
+        "upper": 0.8
+      },
+      {
+        "accuracy": 0.6,
+        "count": 20,
+        "lower": 0.8,
+        "mean_probability": 0.8518513885611332,
+        "upper": 0.9
+      },
+      {
+        "accuracy": 0.9137931034482759,
+        "count": 580,
+        "lower": 0.9,
+        "mean_probability": 0.9903112154613389,
+        "upper": 1.0
+      }
+    ]
+  },
+  "checkpoint_sha256": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92",
+  "class_names": [
+    "Normal",
+    "Pneumonia"
+  ],
+  "confusion_matrix": [
+    [
+      169,
+      65
+    ],
+    [
+      1,
+      386
+    ]
+  ],
+  "eval_time_s": 11.882505100000344,
+  "evaluation_population": "Deduplicated provider test; overlaps the previous chest test",
+  "f1": 0.8789373567428342,
+  "independent_unit": "provider filename patient and exact-image group",
+  "limitations": [
+    "No external validation",
+    "Dataset acquisition and population bias remain",
+    "Probability is not diagnostic certainty"
+  ],
+  "macro_f1_interval": {
+    "groups": 431,
+    "lower": 0.8493707434334843,
+    "method": "95% percentile group bootstrap",
+    "replicates": 300,
+    "upper": 0.9068908417171747
+  },
+  "majority_class_baseline": {
+    "accuracy": 0.6231884057971014,
+    "auc_roc": 0.5,
+    "balanced_accuracy": 0.5,
+    "calibration": {
+      "brier_multiclass_sum": 0.7536231884042899,
+      "ece_10_equal_width_top_label": 0.3768115942018986,
+      "nll": 10.411689116147612,
+      "reliability_bins": [
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.0,
+          "mean_probability": null,
+          "upper": 0.1
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.1,
+          "mean_probability": null,
+          "upper": 0.2
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.2,
+          "mean_probability": null,
+          "upper": 0.30000000000000004
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.30000000000000004,
+          "mean_probability": null,
+          "upper": 0.4
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.4,
+          "mean_probability": null,
+          "upper": 0.5
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.5,
+          "mean_probability": null,
+          "upper": 0.6
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.6000000000000001,
+          "mean_probability": null,
+          "upper": 0.7000000000000001
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.7000000000000001,
+          "mean_probability": null,
+          "upper": 0.8
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.8,
+          "mean_probability": null,
+          "upper": 0.9
+        },
+        {
+          "accuracy": 0.6231884057971014,
+          "count": 621,
+          "lower": 0.9,
+          "mean_probability": 0.999999999999,
+          "upper": 1.0
+        }
+      ]
+    },
+    "class_names": [
+      "Normal",
+      "Pneumonia"
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        234
+      ],
+      [
+        0,
+        387
+      ]
+    ],
+    "f1": 0.38392857142857145,
+    "n_samples": 621,
+    "per_class": {
+      "Normal": {
+        "auroc": 0.5,
+        "average_precision": 0.37681159420289856,
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 234
+      },
+      "Pneumonia": {
+        "auroc": 0.5,
+        "average_precision": 0.6231884057971014,
+        "f1": 0.7678571428571429,
+        "precision": 0.6231884057971014,
+        "recall": 1.0,
+        "support": 387
+      }
+    },
+    "pneumonia_sensitivity": 1.0,
+    "pneumonia_specificity": 0.0,
+    "precision": 0.3115942028985507,
+    "recall": 0.5,
+    "threshold_policy": "argmax calibrated probabilities; binary threshold fixed a priori at 0.5"
+  },
+  "manifest_sha256": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+  "model_path": "D:\\projects\\AI-Powered Medical Image Analysis\\models\\saved\\pneumonia_best.pt",
+  "n_samples": 621,
+  "per_class": {
+    "Normal": {
+      "auroc": 0.9858433269285983,
+      "average_precision": 0.9794256696661389,
+      "f1": 0.8366336633663366,
+      "precision": 0.9941176470588236,
+      "recall": 0.7222222222222222,
+      "support": 234
+    },
+    "Pneumonia": {
+      "auroc": 0.9858433269285982,
+      "average_precision": 0.9912785950735942,
+      "f1": 0.9212410501193318,
+      "precision": 0.8558758314855875,
+      "recall": 0.9974160206718347,
+      "support": 387
+    }
+  },
+  "pipeline_version": "repair-v3",
+  "pneumonia_sensitivity": 0.9974160206718347,
+  "pneumonia_specificity": 0.7222222222222222,
+  "precision": 0.9249967392722056,
+  "preprocessing": {
+    "channels": "grayscale_replicated",
+    "decode": "PIL_RGB_uint8_no_orientation_rewrite",
+    "mask_interpolation": "nearest",
+    "normalization": "ImageNet",
+    "quality_min_range": 10,
+    "quality_min_side": 32,
+    "quality_min_std": 2.0,
+    "resize": "aspect_preserving_zero_letterbox",
+    "size": [
+      224,
+      224
+    ],
+    "task": "pneumonia",
+    "version": "medical-raster-v3"
+  },
+  "raw": {
+    "accuracy": 0.893719806763285,
+    "auc_roc": 0.9858433269285982,
+    "balanced_accuracy": 0.8598191214470284,
+    "calibration": {
+      "brier_multiclass_sum": 0.20509970040238537,
+      "ece_10_equal_width_top_label": 0.10020323007690363,
+      "nll": 0.7822897904518156,
+      "reliability_bins": [
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.0,
+          "mean_probability": null,
+          "upper": 0.1
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.1,
+          "mean_probability": null,
+          "upper": 0.2
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.2,
+          "mean_probability": null,
+          "upper": 0.30000000000000004
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.30000000000000004,
+          "mean_probability": null,
+          "upper": 0.4
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.4,
+          "mean_probability": null,
+          "upper": 0.5
+        },
+        {
+          "accuracy": 0.6666666666666666,
+          "count": 3,
+          "lower": 0.5,
+          "mean_probability": 0.5538195891619208,
+          "upper": 0.6
+        },
+        {
+          "accuracy": 0.5,
+          "count": 4,
+          "lower": 0.6000000000000001,
+          "mean_probability": 0.6757564293472033,
+          "upper": 0.7000000000000001
+        },
+        {
+          "accuracy": 1.0,
+          "count": 1,
+          "lower": 0.7000000000000001,
+          "mean_probability": 0.7321980780696968,
+          "upper": 0.8
+        },
+        {
+          "accuracy": 0.625,
+          "count": 8,
+          "lower": 0.8,
+          "mean_probability": 0.8499607832022715,
+          "upper": 0.9
+        },
+        {
+          "accuracy": 0.9008264462809917,
+          "count": 605,
+          "lower": 0.9,
+          "mean_probability": 0.9985407450252985,
+          "upper": 1.0
+        }
+      ]
+    },
+    "class_names": [
+      "Normal",
+      "Pneumonia"
+    ],
+    "confusion_matrix": [
+      [
+        169,
+        65
+      ],
+      [
+        1,
+        386
+      ]
+    ],
+    "f1": 0.8789373567428342,
+    "n_samples": 621,
+    "per_class": {
+      "Normal": {
+        "auroc": 0.9858433269285983,
+        "average_precision": 0.9794256696661389,
+        "f1": 0.8366336633663366,
+        "precision": 0.9941176470588236,
+        "recall": 0.7222222222222222,
+        "support": 234
+      },
+      "Pneumonia": {
+        "auroc": 0.9858433269285982,
+        "average_precision": 0.9912785950735942,
+        "f1": 0.9212410501193318,
+        "precision": 0.8558758314855875,
+        "recall": 0.9974160206718347,
+        "support": 387
+      }
+    },
+    "pneumonia_sensitivity": 0.9974160206718347,
+    "pneumonia_specificity": 0.7222222222222222,
+    "precision": 0.9249967392722056,
+    "recall": 0.8598191214470284,
+    "threshold_policy": "argmax calibrated probabilities; binary threshold fixed a priori at 0.5"
+  },
+  "recall": 0.8598191214470284,
+  "task": "pneumonia",
+  "threshold_policy": "argmax calibrated probabilities; binary threshold fixed a priori at 0.5",
+  "training_status": {
+    "best_epoch": 18,
+    "best_metric": 0.984065772207493,
+    "elapsed_seconds": 2576.1116053000005,
+    "last_complete_epoch": 26,
+    "parameter_update_verified": true,
+    "primary_metric": "balanced_accuracy",
+    "resume": "D:\\projects\\AI-Powered Medical Image Analysis\\models\\runs\\provider-v3\\pneumonia\\latest.pt",
+    "status": "validation early stopping",
+    "total_steps": 6474
+  }
+}

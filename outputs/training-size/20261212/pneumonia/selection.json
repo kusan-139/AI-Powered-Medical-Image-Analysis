@@ -1,0 +1,129 @@
+{
+  "counts": {
+    "calibration": {
+      "groups": 318,
+      "units": 604
+    },
+    "historical": {
+      "groups": 431,
+      "units": 621
+    },
+    "n1024": {
+      "groups": 801,
+      "units": 1024
+    },
+    "pool": {
+      "groups": 2014,
+      "units": 3979
+    },
+    "r70": {
+      "groups": 1043,
+      "units": 1449
+    },
+    "r80": {
+      "groups": 1529,
+      "units": 2484
+    },
+    "validation": {
+      "groups": 318,
+      "units": 623
+    }
+  },
+  "device": "NVIDIA GeForce RTX 5060",
+  "seed": 2026,
+  "selected": "r70",
+  "source": "models\\saved\\pneumonia_best.pt",
+  "task": "pneumonia",
+  "torch": "2.11.0+cu128",
+  "trials": {
+    "n1024": {
+      "encoder_change": 0.001082409406080842,
+      "signature": {
+        "budget": 2484,
+        "ids": "2726a82a21c4be523717213c1f6ebf72a39d8a52440ed08ce93c56902a39b8f2",
+        "manifest": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 3e-06,
+        "script": "713ac8c21b0717c00ca6a94ba1d91751951b79d4716c783cd4f483ff2a8eac95",
+        "source": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92"
+      },
+      "train_loss": 0.00971003124601447,
+      "units": 1024,
+      "updates": 311,
+      "validation": {
+        "accuracy": 0.9791332263242376,
+        "auc": 0.9976299509922071,
+        "macro_f1": 0.9733610938430215,
+        "rank": [
+          0.9814814814814815,
+          0.9976299509922071
+        ],
+        "specificity": 0.9814814814814815
+      },
+      "weights": "cbe381c5f3ccd02c7df3bd74a625c705275a8863bbdb62b2f7f058773a05ccb8"
+    },
+    "r70": {
+      "encoder_change": 0.0011937818489968777,
+      "signature": {
+        "budget": 2484,
+        "ids": "ada3df584d9aa8d781dbf137aa382de27ddc93b1e0dcf80cf1dce067657ed050",
+        "manifest": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 3e-06,
+        "script": "713ac8c21b0717c00ca6a94ba1d91751951b79d4716c783cd4f483ff2a8eac95",
+        "source": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92"
+      },
+      "train_loss": 0.0066672984537874715,
+      "units": 1449,
+      "updates": 311,
+      "validation": {
+        "accuracy": 0.9823434991974318,
+        "auc": 0.9973621488444337,
+        "macro_f1": 0.9773727568388556,
+        "rank": [
+          0.9876543209876543,
+          0.9973621488444337
+        ],
+        "specificity": 0.9876543209876543
+      },
+      "weights": "9f3d88a7e5a51ba0b6159b15cf66f4d461b50be78aad3de0aba6489d5b6e5da2"
+    },
+    "r80": {
+      "encoder_change": 0.0016328521305695176,
+      "signature": {
+        "budget": 2484,
+        "ids": "a69cc01cf618472248d5becc8b34aca2d3070125dc78985400152f15b642ac4e",
+        "manifest": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 3e-06,
+        "script": "713ac8c21b0717c00ca6a94ba1d91751951b79d4716c783cd4f483ff2a8eac95",
+        "source": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92"
+      },
+      "train_loss": 0.008733016706462177,
+      "units": 2484,
+      "updates": 311,
+      "validation": {
+        "accuracy": 0.971107544141252,
+        "auc": 0.9973085884148791,
+        "macro_f1": 0.963460886791961,
+        "rank": [
+          0.9814814814814815,
+          0.9973085884148791
+        ],
+        "specificity": 0.9814814814814815
+      },
+      "weights": "a1a1718382781401cbd122b5d7328dfc1c965d0e31f73814fdb6cb194ed9f67f"
+    }
+  },
+  "validation_start": {
+    "accuracy": 0.9823434991974318,
+    "auc": 0.9971612972336038,
+    "macro_f1": 0.9773727568388556,
+    "rank": [
+      0.9876543209876543,
+      0.9971612972336038
+    ],
+    "specificity": 0.9876543209876543
+  },
+  "weights": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92"
+}

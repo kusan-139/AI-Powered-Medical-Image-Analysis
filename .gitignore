@@ -1,0 +1,102 @@
+# ============================================================
+# .gitignore - AI Medical Image Analysis System
+# ============================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+.Python
+env/
+venv/
+ENV/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# Data Files (too large for Git)
+data/raw/
+data/processed/
+*.dcm
+*.nii
+*.nii.gz
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Model Weights (use Git LFS or store on cloud)
+models/*.pt
+models/*.pth
+models/*.h5
+models/*.keras
+models/*.onnx
+*.bin
+
+# Outputs
+outputs/predictions/
+outputs/reports/
+outputs/gradcam/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment Variables
+.env
+.env.local
+*.env
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Distribution
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary
+tmp/
+temp/
+*.tmp
+*.bak
+
+# API Keys (NEVER commit these)
+secrets.json
+credentials.json
+api_keys.txt
+
+# Local datasets and large research artifacts
+.github-publish-stage-*/
+data/legacy/
+models/runs/
+outputs/legacy_before_repair_v3/
+*.pt
+*.pth
+*.npz
+*.joblib
+!models/saved/brain_best.pt
+!models/saved/pneumonia_best.pt
+!models/saved/skin_best.pt

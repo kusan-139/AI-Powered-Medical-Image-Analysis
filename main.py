@@ -2,31 +2,25 @@
 """
 ============================================================
 AI-Powered Medical Image Analysis System
-main.py - Unified CLI entry point
+main.py - Unified CLI entry point (PyTorch + GPU)
 ============================================================
 Author  : Kusan Chakraborty
 GitHub  : https://github.com/kusan-139
 Project : AI Medical Image Analysis
-============================================================"""
-
-import io
-import sys as _sys
-# Force UTF-8 stdout on Windows so emoji/box-drawing prints correctly
-if hasattr(_sys.stdout, 'buffer'):
-    _sys.stdout = io.TextIOWrapper(_sys.stdout.buffer, encoding='utf-8', errors='replace')
+============================================================
+"""
 
 import argparse
+import json
 import sys
-import os
-import time
 from pathlib import Path
 
 # ── Make sure src/ is importable ──────────────────────────
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from utils.logger      import get_logger
-from utils.config      import load_config
+from utils.logger import get_logger
+from utils.config import load_config
 
 logger = get_logger("Main")
 
@@ -36,10 +30,10 @@ BANNER = """
 |   [AI]  AI-Powered Medical Image Analysis System  [RX]   |
 |                                                          |
 |  Pneumonia Detection  |  Skin Lesion Classification      |
-|  Brain Tumor Segmentation  |  Grad-CAM Explainability    |
+|  Brain Tumor Segmentation  |  Retinal OCT Classification    |
 |                                                          |
-|  Author  : Kusan Chakraborty(Student Portfolio Project)  |
-|  Dataset : Chest-X-Ray14  |  HAM10000  |  BraTS          |
+|  Framework : PyTorch + CUDA (GPU-accelerated)            |
+|  Dataset   : Chest X-Rays   |  HAM10000  |  LGG-MRI     |
 +----------------------------------------------------------+
 """
 
@@ -50,23 +44,26 @@ def parse_args():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python main.py --mode demo
+  python main.py --mode setup
   python main.py --mode train   --task pneumonia
-  python main.py --mode predict --task pneumonia --image data/sample/chest_xray.jpg
-  python main.py --mode evaluate --task skin
+  python main.py --mode train   --task skin --epochs 30
+  python main.py --mode train   --task brain --epochs 40
+  python main.py --mode train   --task all
+  python main.py --mode predict --task pneumonia --image data/sample/xray.jpg
+  python main.py --mode evaluate --task pneumonia
   python main.py --mode dashboard
         """
     )
     parser.add_argument(
         "--mode",
-        choices=["demo", "train", "predict", "evaluate", "dashboard", "setup"],
-        default="demo",
-        help="Execution mode (default: demo)"
+        choices=["prepare", "train", "calibrate", "predict", "evaluate", "dashboard", "setup"],
+        default="train",
+        help="Execution mode (default: train)"
     )
     parser.add_argument(
         "--task",
-        choices=["pneumonia", "skin", "brain", "all"],
-        default="pneumonia",
+        choices=["pneumonia", "skin", "brain", "oct", "all"],
+        default=None,
         help="Analysis task to run (default: pneumonia)"
     )
     parser.add_argument(
@@ -84,84 +81,87 @@ Examples:
     parser.add_argument(
         "--epochs",
         type=int,
-        default=10,
-        help="Training epochs (default: 10)"
+        default=None,
+        help="Explicit operational epoch budget (not a convergence criterion)"
     )
     parser.add_argument(
         "--batch-size",
         type=int,
-        default=32,
-        help="Batch size (default: 32)"
+        default=None,
+        help="Batch size (overrides config)"
+    )
+    parser.add_argument(
+        "--lr",
+        type=float,
+        default=None,
+        help="Learning rate (overrides config)"
+    )
+    parser.add_argument(
+        "--no-amp",
+        action="store_true",
+        help="Disable mixed precision training"
+    )
+    parser.add_argument(
+        "--no-pretrained",
+        action="store_true",
+        help="Train from random initialization without downloading ImageNet weights"
     )
     parser.add_argument(
         "--verbose",
         action="store_true",
         help="Enable verbose output"
     )
-    return parser.parse_args()
-
-
-# ─────────────────────────────────────────────────────────
-def run_demo():
-    """Run a full demonstration using synthetic data."""
-    logger.info("🚀  Starting DEMO mode — no real dataset required")
-    print("\n" + "─" * 58)
-    print("  DEMO MODE: Generating synthetic medical images …")
-    print("─" * 58)
-
-    from data.data_loader       import generate_synthetic_dataset
-    from models.cnn_classifier  import build_cnn_model
-    from preprocessing.preprocess import preprocess_pipeline
-    from evaluation.metrics     import evaluate_model
-    from explainability.gradcam import run_gradcam_demo
-
-    # Step 1 – Synthetic data
-    print("\n[1/5] 📦  Generating synthetic chest X-ray dataset …")
-    X_train, X_test, y_train, y_test = generate_synthetic_dataset(
-        n_samples=200, img_size=(224, 224), n_classes=2
-    )
-    print(f"      Train: {X_train.shape} | Test: {X_test.shape}")
-
-    # Step 2 – Preprocessing
-    print("\n[2/5] ⚙️   Preprocessing pipeline …")
-    X_train_p, X_test_p = preprocess_pipeline(X_train, X_test)
-    print("      Normalisation + CLAHE + Augmentation applied ✓")
-
-    # Step 3 – Model
-    print("\n[3/5] 🧠  Building CNN model (MobileNetV2 backbone) …")
-    model = build_cnn_model(input_shape=(224, 224, 3), num_classes=2)
-    model.summary(print_fn=lambda x: None)   # suppress verbose keras output
-    print(f"      Total parameters: {model.count_params():,}")
-
-    # Step 4 – Evaluate (with random weights for demo)
-    print("\n[4/5] 📊  Running evaluation …")
-    results = evaluate_model(model, X_test_p, y_test, demo=True)
-    print(f"      Accuracy : {results['accuracy']:.4f}")
-    print(f"      AUC-ROC  : {results['auc']:.4f}")
-    print(f"      F1 Score : {results['f1']:.4f}")
-
-    # Step 5 – Grad-CAM
-    print("\n[5/5] 🔍  Grad-CAM heatmap visualisation …")
-    run_gradcam_demo(model, X_test_p[:1])
-    print("      Heatmap saved → outputs/gradcam/demo_heatmap.png ✓")
-
-    print("\n" + "=" * 58)
-    print("  ✅  DEMO complete!  Check the outputs/ folder.")
-    print("=" * 58 + "\n")
+    parser.add_argument('--resume', help='Path to latest.pt from the same task and configuration')
+    parser.add_argument('--max-minutes', type=float, help='Explicit operational budget; interruption is not convergence')
+    parser.add_argument('--smoke', action='store_true', help='Two train/validation batches; never publish as a model')
+    parser.add_argument('--offline', action='store_true', help='Predict using the selected offline checkpoint and policy')
+    parser.add_argument('--staged', action='store_true', help='Evaluate the staged training pipeline using its legacy publication procedure')
+    args = parser.parse_args()
+    if args.offline and args.mode != 'predict':
+        parser.error('--offline applies to predict mode. Evaluation uses the offline manifest by default.')
+    if args.staged and args.mode != 'evaluate':
+        parser.error('--staged applies to evaluate mode')
+    if args.task is None:
+        args.task = 'all' if args.mode == 'prepare' else 'pneumonia'
+    return args
 
 
 # ─────────────────────────────────────────────────────────
 def run_train(args):
     """Train a model on the selected task."""
-    logger.info(f"🏋️  Training mode | task={args.task} | epochs={args.epochs}")
-    from training.trainer import Trainer
-    trainer = Trainer(
-        task=args.task,
-        epochs=args.epochs,
-        batch_size=args.batch_size,
-        config=load_config(args.config)
-    )
-    trainer.run()
+    config = load_config(args.config)
+
+    # Apply CLI overrides
+    if args.epochs is not None:
+        config.setdefault("training", {})["epochs"] = args.epochs
+    if args.batch_size is not None:
+        for task_name in config.get("tasks", {}):
+            config["tasks"][task_name]["batch_size"] = args.batch_size
+    if args.lr is not None:
+        config.setdefault("training", {})["learning_rate"] = args.lr
+    if args.no_amp:
+        config.setdefault("training", {})["mixed_precision"] = False
+    if args.no_pretrained:
+        config.setdefault("model", {})["pretrained"] = False
+
+    config['training'].update(resume=args.resume, max_minutes=args.max_minutes, smoke=args.smoke)
+    if args.resume and args.task == 'all': raise SystemExit('Resume one task at a time')
+    tasks = ["pneumonia", "skin", "brain", "oct"] if args.task == "all" else [args.task]
+
+    for task in tasks:
+        logger.info(f"{'='*60}")
+        logger.info(f"  Training task: {task}")
+        logger.info(f"{'='*60}")
+
+        from training.trainer import Trainer
+        trainer = Trainer(
+            task=task,
+            epochs=config.get("training", {}).get("epochs", 30),
+            batch_size=config.get("tasks", {}).get(task, {}).get("batch_size", 32),
+            learning_rate=config.get("training", {}).get("learning_rate", 3e-4),
+            config=config,
+        )
+        trainer.run()
 
 
 # ─────────────────────────────────────────────────────────
@@ -171,43 +171,84 @@ def run_predict(args):
         logger.error("--image path is required for predict mode")
         sys.exit(1)
 
-    logger.info(f"🔮  Predicting on: {args.image}")
+    logger.info(f"Predicting on: {args.image}")
+    if args.offline:
+        sys.path.insert(0,str(ROOT/'scripts/study_v2'))
+        from training_size_offline import predict_offline
+        try:
+            print(json.dumps(predict_offline(args.task,args.image),indent=2))
+        except (OSError,ValueError,RuntimeError) as error:
+            raise SystemExit(str(error)) from error
+        return
     from inference.predictor import Predictor
-    predictor = Predictor(task=args.task)
-    result = predictor.predict(args.image)
-    print("\n" + "─" * 40)
-    print(f"  Image   : {args.image}")
-    print(f"  Task    : {args.task}")
-    print(f"  Class   : {result['class']}")
-    print(f"  Confidence : {result['confidence']:.2%}")
-    print("─" * 40 + "\n")
+    try:
+        result = Predictor(task=args.task).predict(args.image)
+    except (OSError, ValueError, RuntimeError) as error:
+        raise SystemExit(str(error)) from error
+
+    print("\n" + "─" * 45)
+    print(f"  Image      : {args.image}")
+    print(f"  Task       : {args.task}")
+    if "mask_path" in result:
+        print(f"  Mask       : {result['mask_path']}")
+        print(f"  Foreground : {result['foreground_fraction']:.2%}")
+    else:
+        print(f"  Class      : {result['class']}")
+        print(f"  Calibrated score: {result['confidence']:.2%}")
+    if "gradcam_path" in result:
+        print(f"  Grad-CAM   : {result['gradcam_path']}")
+    print("─" * 45 + "\n")
 
 
 # ─────────────────────────────────────────────────────────
 def run_evaluate(args):
-    """Evaluate a trained model and generate a PDF report."""
-    logger.info(f"📈  Evaluation mode | task={args.task}")
-    from evaluation.evaluator import run_full_evaluation
-    run_full_evaluation(task=args.task)
+    """Evaluate a trained model on the test set."""
+    tasks = ["pneumonia", "skin", "brain", "oct"] if args.task == "all" else [args.task]
+
+    failed = False
+    for task in tasks:
+        logger.info(f"Evaluating task: {task}")
+        if not args.staged:
+            sys.path.insert(0,str(ROOT/'scripts/study_v2'))
+            from training_size_offline import evaluate_task
+            try:
+                result = evaluate_task(task)
+            except (ValueError,OSError,RuntimeError) as error:
+                raise SystemExit(str(error)) from error
+            print(json.dumps(result,indent=2))
+            if result['status']=='withheld' and args.task!='all':
+                failed = True
+            continue
+        from evaluation.evaluator import run_full_evaluation
+        results = run_full_evaluation(task=task)
+
+        if "error" in results:
+            print(f"  ⚠️  {results['error']}")
+            failed = True
+    if failed:
+        raise SystemExit(1)
 
 
 # ─────────────────────────────────────────────────────────
-def run_dashboard():
+def run_dashboard(args):
     """Launch the Flask web dashboard."""
-    logger.info("🌐  Launching web dashboard on http://localhost:5000")
+    config = load_config(args.config).get("dashboard", {})
+    host = config.get("host", "127.0.0.1")
+    port = config.get("port", 5000)
     from dashboard.app import create_app
     app = create_app()
-    print("\n  🌐  Dashboard running at: http://localhost:5000")
+    print(f"\n  Dashboard running at http://{host}:{port}")
     print("  Press Ctrl+C to stop.\n")
-    app.run(debug=False, host="0.0.0.0", port=5000)
+    app.run(debug=False, host=host, port=port)
 
 
 # ─────────────────────────────────────────────────────────
 def run_setup():
-    """Create all necessary folders and download sample data."""
-    logger.info("🔧  Setting up project …")
+    """Create all necessary folders."""
+    logger.info("Setting up project ...")
     folders = [
-        "data/raw/chest_xray",
+        "data/raw/chest_xray_v2",
+        "data/raw/OCT",
         "data/raw/skin_lesion",
         "data/raw/brain_mri",
         "data/processed",
@@ -223,7 +264,37 @@ def run_setup():
     for folder in folders:
         Path(folder).mkdir(parents=True, exist_ok=True)
         print(f"  ✓  Created: {folder}/")
-    print("\n  ✅  Setup complete! Now run: python main.py --mode demo\n")
+
+    # Check data availability
+    print("\n  📦 Data Status:")
+    data_checks = [
+        ("data/raw/chest_xray_v2/train", "Chest X-Ray v2 (Pneumonia)"),
+        ("data/raw/OCT/train", "Retinal OCT"),
+        ("data/raw/skin_lesion/HAM10000_metadata.csv", "HAM10000 (Skin Lesion)"),
+        ("data/raw/brain_mri/data.csv", "LGG Brain MRI"),
+    ]
+    for path, name in data_checks:
+        exists = Path(path).exists()
+        status = "✅ Found" if exists else "❌ Missing"
+        print(f"    {status}: {name}")
+
+    # Check GPU
+    print("\n  🖥️  GPU Status:")
+    try:
+        import torch
+        if torch.cuda.is_available():
+            gpu_name = torch.cuda.get_device_name(0)
+            vram = torch.cuda.get_device_properties(0).total_memory / (1024**3)
+            print(f"    ✅ {gpu_name} ({vram:.1f} GB VRAM)")
+        else:
+            print("    ⚠️  No CUDA GPU detected")
+    except ImportError:
+        print("    ❌ PyTorch not installed")
+
+    print("\n  ✅  Setup complete! Next steps:")
+    print("    1. Place datasets in data/raw/")
+    print("    2. Edit .env with your GPU settings")
+    print("    3. Run: python main.py --mode train --task pneumonia\n")
 
 
 # ─────────────────────────────────────────────────────────
@@ -232,7 +303,8 @@ def main():
     args = parse_args()
 
     dispatch = {
-        "demo"      : run_demo,
+        "prepare"   : lambda args: __import__('data.manifests', fromlist=['prepare']).prepare(args.task),
+        "calibrate" : lambda args: [__import__('evaluation.evaluator', fromlist=['calibrate_task']).calibrate_task(t) for t in (["pneumonia", "skin", "brain", "oct"] if args.task == "all" else [args.task])],
         "train"     : run_train,
         "predict"   : run_predict,
         "evaluate"  : run_evaluate,
@@ -241,8 +313,7 @@ def main():
     }
 
     fn = dispatch[args.mode]
-    # Some modes need args, some don't
-    if args.mode in ("demo", "dashboard", "setup"):
+    if args.mode == "setup":
         fn()
     else:
         fn(args)

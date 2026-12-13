@@ -1,0 +1,37 @@
+{
+  "accuracy": 0.8542,
+  "precision": 0.8692,
+  "recall": 0.8201,
+  "f1": 0.8349,
+  "auc_roc": 0.8729,
+  "avg_precision": 0.8728,
+  "confusion_matrix": [
+    [
+      160,
+      74
+    ],
+    [
+      17,
+      373
+    ]
+  ],
+  "per_class": {
+    "Normal": {
+      "precision": 0.904,
+      "recall": 0.6838,
+      "f1": 0.7786,
+      "support": 234
+    },
+    "Pneumonia": {
+      "precision": 0.8345,
+      "recall": 0.9564,
+      "f1": 0.8913,
+      "support": 390
+    }
+  },
+  "n_samples": 624,
+  "task": "pneumonia",
+  "eval_time_s": 40.79,
+  "model_path": "models\\saved\\pneumonia_best.pt",
+  "checkpoint_sha256": "f1c1b09cb871b65c15e9ebb7a0d18c95f426db1fd0254b513f430bb6c32e161c"
+}

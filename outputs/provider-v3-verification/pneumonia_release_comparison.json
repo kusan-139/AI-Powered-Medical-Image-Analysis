@@ -1,0 +1,96 @@
+{
+  "classes": [
+    "Normal",
+    "Pneumonia"
+  ],
+  "counts": {
+    "calibration": {
+      "classes": {
+        "Normal": 166,
+        "Pneumonia": 438
+      },
+      "groups": 318,
+      "images": 604,
+      "participants": 318
+    },
+    "excluded": {
+      "classes": {
+        "Normal": 1,
+        "Pneumonia": 28
+      },
+      "groups": 25,
+      "images": 29,
+      "participants": 25
+    },
+    "test": {
+      "classes": {
+        "Normal": 234,
+        "Pneumonia": 387
+      },
+      "groups": 431,
+      "images": 621,
+      "participants": 431
+    },
+    "train": {
+      "classes": {
+        "Normal": 1020,
+        "Pneumonia": 2959
+      },
+      "groups": 2014,
+      "images": 3979,
+      "participants": 2014
+    },
+    "val": {
+      "classes": {
+        "Normal": 162,
+        "Pneumonia": 461
+      },
+      "groups": 318,
+      "images": 623,
+      "participants": 318
+    }
+  },
+  "excluded": {
+    "exact_pixel_duplicate": 29
+  },
+  "patient_identity": "source filename numeric identifier, diagnosis prefix ignored",
+  "sha256": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+  "source": "https://data.mendeley.com/datasets/rscbjbr9sj/3",
+  "source_counts": {
+    "Normal": {
+      "test": 234,
+      "train": 1349
+    },
+    "Pneumonia": {
+      "test": 390,
+      "train": 3883
+    }
+  },
+  "source_folder": "data/raw/chest_xray_v2",
+  "split_policy": "Provider test reserved. Connected train groups touching provider test are excluded. Training groups split by patient and exact content into train, validation and calibration.",
+  "test_previously_inspected": "Source splitting and duplicate audit only. Prior chest source overlap may exist.",
+  "version": "repair-v3",
+  "historical_release_comparison": {
+    "matching_source_images": {
+      "test": 557,
+      "train": 4681
+    },
+    "exact_decoded_overlap_between_active_test_sets": 554,
+    "old_active_test_unique_images": 618,
+    "new_active_test_unique_images": 621
+  },
+  "metadata_only_acquisition_probe": {
+    "features": [
+      "width",
+      "height",
+      "aspect ratio",
+      "RGB mode",
+      "EXIF presence"
+    ],
+    "validation_balanced_accuracy": 0.9822313274952466,
+    "validation_auroc": 0.9935861385608312,
+    "test_balanced_accuracy": 0.6095706618962433,
+    "test_auroc": 0.8849853132798869,
+    "interpretation": "A metadata shortcut is available. Model use of the shortcut was not measured."
+  }
+}

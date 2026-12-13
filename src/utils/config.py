@@ -4,6 +4,7 @@ YAML configuration loader with safe defaults.
 """
 
 import yaml
+from copy import deepcopy
 from pathlib import Path
 from typing import Dict, Any
 
@@ -16,12 +17,12 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "dropout": 0.4,
     },
     "training": {
-        "epochs": 10,
+        "epochs": None,
         "batch_size": 32,
         "learning_rate": 1e-4,
         "optimizer": "adam",
         "scheduler": "cosine",
-        "early_stopping_patience": 5,
+        "early_stopping_patience": 8,
     },
     "data": {
         "augmentation": True,
@@ -52,9 +53,11 @@ def load_config(path: str = "src/config.yaml") -> Dict[str, Any]:
     dict
         Merged configuration dictionary.
     """
-    cfg = DEFAULT_CONFIG.copy()
+    cfg = deepcopy(DEFAULT_CONFIG)
 
     p = Path(path)
+    if not p.is_file():
+        raise FileNotFoundError(f"Configuration not found: {p}")
     if p.exists():
         with open(p, "r") as f:
             user_cfg = yaml.safe_load(f) or {}

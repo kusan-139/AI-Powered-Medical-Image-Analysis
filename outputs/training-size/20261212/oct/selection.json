@@ -1,0 +1,141 @@
+{
+  "counts": {
+    "calibration": {
+      "groups": 574,
+      "units": 11796
+    },
+    "historical": {
+      "groups": 612,
+      "units": 975
+    },
+    "n1024": {
+      "groups": 736,
+      "units": 1024
+    },
+    "pool": {
+      "groups": 3634,
+      "units": 77259
+    },
+    "r70": {
+      "groups": 1296,
+      "units": 2275
+    },
+    "r80": {
+      "groups": 1794,
+      "units": 3900
+    },
+    "validation": {
+      "groups": 443,
+      "units": 1536
+    }
+  },
+  "device": "NVIDIA GeForce RTX 5060",
+  "seed": 2026,
+  "selected": "n1024",
+  "source": "outputs\\balanced-finetuning\\20261211\\oct\\control\\weights.pt",
+  "task": "oct",
+  "torch": "2.11.0+cu128",
+  "trials": {
+    "n1024": {
+      "encoder_change": 0.0005424151313491166,
+      "signature": {
+        "budget": 3900,
+        "ids": "3a12221ae518a2083bd6a1a1d606c7f722296bb6a5b2872def3a9cb9634a4a40",
+        "manifest": "2b9caec2460b5ff889eec87a62221edb64ddb7b8e1a2669e3463fb32dc0f9448",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 1e-06,
+        "script": "713ac8c21b0717c00ca6a94ba1d91751951b79d4716c783cd4f483ff2a8eac95",
+        "source": "a56db7239cb87ef535c0fde84e6105ee82484c25ed50257a7f0655e712b5f582"
+      },
+      "train_loss": 0.030836871279417,
+      "units": 1024,
+      "updates": 488,
+      "validation": {
+        "accuracy": 0.9641927083333334,
+        "macro_f1": 0.9332767623530578,
+        "rank": [
+          0.9332767623530578
+        ],
+        "recalls": [
+          0.9621621621621622,
+          0.9876543209876543,
+          0.7909090909090909,
+          0.981549815498155
+        ]
+      },
+      "weights": "2c10732b6bdf088a37e85a5cf13b976a035d9b7a6c112717a77e4524b8a7f933"
+    },
+    "r70": {
+      "encoder_change": 0.0008922230917960405,
+      "signature": {
+        "budget": 3900,
+        "ids": "bba6a6391e9f3888cf052e523fb046ed77b40c6b3a331a43bcdb7556bcc1edae",
+        "manifest": "2b9caec2460b5ff889eec87a62221edb64ddb7b8e1a2669e3463fb32dc0f9448",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 1e-06,
+        "script": "713ac8c21b0717c00ca6a94ba1d91751951b79d4716c783cd4f483ff2a8eac95",
+        "source": "a56db7239cb87ef535c0fde84e6105ee82484c25ed50257a7f0655e712b5f582"
+      },
+      "train_loss": 0.04845945433103062,
+      "units": 2275,
+      "updates": 488,
+      "validation": {
+        "accuracy": 0.9635416666666666,
+        "macro_f1": 0.9323936531156177,
+        "rank": [
+          0.9323936531156177
+        ],
+        "recalls": [
+          0.9567567567567568,
+          0.9876543209876543,
+          0.8090909090909091,
+          0.980319803198032
+        ]
+      },
+      "weights": "ba2692f7960e0993eb04d6284ff5cc1bbab6bed8531930b0cbe10fcd132070d1"
+    },
+    "r80": {
+      "encoder_change": 0.0006186069222167134,
+      "signature": {
+        "budget": 3900,
+        "ids": "0486351331d3ac4e84a91096222a0bc2921d39d71ec8c7a53a186b447042168c",
+        "manifest": "2b9caec2460b5ff889eec87a62221edb64ddb7b8e1a2669e3463fb32dc0f9448",
+        "protocol": "bc391fd4a05acd1a74c7490c5f90444cf33ca53c3448efdbd75635761b22388b",
+        "rate": 1e-06,
+        "script": "713ac8c21b0717c00ca6a94ba1d91751951b79d4716c783cd4f483ff2a8eac95",
+        "source": "a56db7239cb87ef535c0fde84e6105ee82484c25ed50257a7f0655e712b5f582"
+      },
+      "train_loss": 0.0560633511425187,
+      "units": 3900,
+      "updates": 488,
+      "validation": {
+        "accuracy": 0.9635416666666666,
+        "macro_f1": 0.9317896873250034,
+        "rank": [
+          0.9317896873250034
+        ],
+        "recalls": [
+          0.9567567567567568,
+          0.9876543209876543,
+          0.8,
+          0.981549815498155
+        ]
+      },
+      "weights": "fc43112881aced24b1799e9cd344c26a997e492dd16cb2cdd28ca9f9d5f2a687"
+    }
+  },
+  "validation_start": {
+    "accuracy": 0.953125,
+    "macro_f1": 0.9191384567709217,
+    "rank": [
+      0.9191384567709217
+    ],
+    "recalls": [
+      0.9540540540540541,
+      0.9876543209876543,
+      0.8363636363636363,
+      0.958179581795818
+    ]
+  },
+  "weights": "a56db7239cb87ef535c0fde84e6105ee82484c25ed50257a7f0655e712b5f582"
+}

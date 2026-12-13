@@ -1,0 +1,841 @@
+{
+  "arms": {
+    "n1024": {
+      "accuracy": 0.8985507246376812,
+      "auc_roc": 0.9852691093001171,
+      "balanced_accuracy": 0.8670741403299542,
+      "calibration": {
+        "brier_multiclass_sum": 0.17767595556732513,
+        "ece_10_equal_width_top_label": 0.07916302873272271,
+        "nll": 0.36380382409690865,
+        "reliability_bins": [
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.0,
+            "mean_probability": null,
+            "upper": 0.1
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.1,
+            "mean_probability": null,
+            "upper": 0.2
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.2,
+            "mean_probability": null,
+            "upper": 0.3
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.3,
+            "mean_probability": null,
+            "upper": 0.4
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.4,
+            "mean_probability": null,
+            "upper": 0.5
+          },
+          {
+            "accuracy": 0.5,
+            "count": 8,
+            "lower": 0.5,
+            "mean_probability": 0.5618252250948559,
+            "upper": 0.6
+          },
+          {
+            "accuracy": 0.5,
+            "count": 2,
+            "lower": 0.6,
+            "mean_probability": 0.6672976014417713,
+            "upper": 0.7
+          },
+          {
+            "accuracy": 0.42857142857142855,
+            "count": 7,
+            "lower": 0.7,
+            "mean_probability": 0.7595187377897895,
+            "upper": 0.8
+          },
+          {
+            "accuracy": 0.6470588235294118,
+            "count": 17,
+            "lower": 0.8,
+            "mean_probability": 0.8567496680506368,
+            "upper": 0.9
+          },
+          {
+            "accuracy": 0.9182282793867121,
+            "count": 587,
+            "lower": 0.9,
+            "mean_probability": 0.9905445797580734,
+            "upper": 1.0
+          }
+        ]
+      },
+      "class_names": [
+        "Normal",
+        "Pneumonia"
+      ],
+      "confusion_matrix": [
+        [
+          173,
+          61
+        ],
+        [
+          2,
+          385
+        ]
+      ],
+      "f1": 0.8851677590351544,
+      "n_samples": 621,
+      "operating": {
+        "false_per_100_negative": 22.22222222222222,
+        "fn": 4,
+        "fp": 52,
+        "reviews": 435,
+        "reviews_per_100": 70.04830917874396,
+        "sensitivity": 0.9896640826873385,
+        "specificity": 0.7777777777777778,
+        "tn": 182,
+        "tp": 383
+      },
+      "per_class": {
+        "Normal": {
+          "auroc": 0.9852691093001171,
+          "average_precision": 0.9792823257756077,
+          "f1": 0.8459657701711492,
+          "precision": 0.9885714285714285,
+          "recall": 0.7393162393162394,
+          "support": 234
+        },
+        "Pneumonia": {
+          "auroc": 0.9852691093001171,
+          "average_precision": 0.9907102127605325,
+          "f1": 0.9243697478991597,
+          "precision": 0.8632286995515696,
+          "recall": 0.9948320413436692,
+          "support": 387
+        }
+      },
+      "pneumonia_sensitivity": 0.9948320413436692,
+      "pneumonia_specificity": 0.7393162393162394,
+      "precision": 0.925900064061499,
+      "raw": {
+        "brier_multiclass_sum": 0.1929158050404859,
+        "ece_10_equal_width_top_label": 0.09514066248703282,
+        "nll": 0.7424523318476746,
+        "reliability_bins": [
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.0,
+            "mean_probability": null,
+            "upper": 0.1
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.1,
+            "mean_probability": null,
+            "upper": 0.2
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.2,
+            "mean_probability": null,
+            "upper": 0.3
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.3,
+            "mean_probability": null,
+            "upper": 0.4
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.4,
+            "mean_probability": null,
+            "upper": 0.5
+          },
+          {
+            "accuracy": 0.5,
+            "count": 2,
+            "lower": 0.5,
+            "mean_probability": 0.5696189546645867,
+            "upper": 0.6
+          },
+          {
+            "accuracy": 0.5,
+            "count": 6,
+            "lower": 0.6,
+            "mean_probability": 0.6510463471378327,
+            "upper": 0.7
+          },
+          {
+            "accuracy": 1.0,
+            "count": 1,
+            "lower": 0.7,
+            "mean_probability": 0.7793077747506213,
+            "upper": 0.8
+          },
+          {
+            "accuracy": 0.5,
+            "count": 2,
+            "lower": 0.8,
+            "mean_probability": 0.8714504433660358,
+            "upper": 0.9
+          },
+          {
+            "accuracy": 0.9049180327868852,
+            "count": 610,
+            "lower": 0.9,
+            "mean_probability": 0.998480725082475,
+            "upper": 1.0
+          }
+        ]
+      },
+      "recall": 0.8670741403299542,
+      "threshold_policy": "argmax calibrated probabilities; binary threshold fixed a priori at 0.5"
+    },
+    "r70": {
+      "accuracy": 0.8969404186795491,
+      "auc_roc": 0.9839550343426313,
+      "balanced_accuracy": 0.8632478632478633,
+      "calibration": {
+        "brier_multiclass_sum": 0.18573280295299113,
+        "ece_10_equal_width_top_label": 0.07975681950524008,
+        "nll": 0.38015221069456273,
+        "reliability_bins": [
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.0,
+            "mean_probability": null,
+            "upper": 0.1
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.1,
+            "mean_probability": null,
+            "upper": 0.2
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.2,
+            "mean_probability": null,
+            "upper": 0.3
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.3,
+            "mean_probability": null,
+            "upper": 0.4
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.4,
+            "mean_probability": null,
+            "upper": 0.5
+          },
+          {
+            "accuracy": 0.5714285714285714,
+            "count": 7,
+            "lower": 0.5,
+            "mean_probability": 0.5674210121312726,
+            "upper": 0.6
+          },
+          {
+            "accuracy": 0.7142857142857143,
+            "count": 7,
+            "lower": 0.6,
+            "mean_probability": 0.6630626473931438,
+            "upper": 0.7
+          },
+          {
+            "accuracy": 0.7142857142857143,
+            "count": 7,
+            "lower": 0.7,
+            "mean_probability": 0.761449854330655,
+            "upper": 0.8
+          },
+          {
+            "accuracy": 0.5333333333333333,
+            "count": 15,
+            "lower": 0.8,
+            "mean_probability": 0.8565362986620948,
+            "upper": 0.9
+          },
+          {
+            "accuracy": 0.9145299145299145,
+            "count": 585,
+            "lower": 0.9,
+            "mean_probability": 0.9896823539644085,
+            "upper": 1.0
+          }
+        ]
+      },
+      "class_names": [
+        "Normal",
+        "Pneumonia"
+      ],
+      "confusion_matrix": [
+        [
+          170,
+          64
+        ],
+        [
+          0,
+          387
+        ]
+      ],
+      "f1": 0.8826059216900211,
+      "n_samples": 621,
+      "operating": {
+        "false_per_100_negative": 25.213675213675213,
+        "fn": 4,
+        "fp": 59,
+        "reviews": 442,
+        "reviews_per_100": 71.17552334943639,
+        "sensitivity": 0.9896640826873385,
+        "specificity": 0.7478632478632479,
+        "tn": 175,
+        "tp": 383
+      },
+      "per_class": {
+        "Normal": {
+          "auroc": 0.9839550343426313,
+          "average_precision": 0.9778458009823756,
+          "f1": 0.8415841584158416,
+          "precision": 1.0,
+          "recall": 0.7264957264957265,
+          "support": 234
+        },
+        "Pneumonia": {
+          "auroc": 0.9839550343426313,
+          "average_precision": 0.9897410853112059,
+          "f1": 0.9236276849642004,
+          "precision": 0.8580931263858093,
+          "recall": 1.0,
+          "support": 387
+        }
+      },
+      "pneumonia_sensitivity": 1.0,
+      "pneumonia_specificity": 0.7264957264957265,
+      "precision": 0.9290465631929046,
+      "raw": {
+        "brier_multiclass_sum": 0.19881526963459514,
+        "ece_10_equal_width_top_label": 0.09622501917693507,
+        "nll": 0.7911927641899299,
+        "reliability_bins": [
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.0,
+            "mean_probability": null,
+            "upper": 0.1
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.1,
+            "mean_probability": null,
+            "upper": 0.2
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.2,
+            "mean_probability": null,
+            "upper": 0.3
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.3,
+            "mean_probability": null,
+            "upper": 0.4
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.4,
+            "mean_probability": null,
+            "upper": 0.5
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.5,
+            "mean_probability": null,
+            "upper": 0.6
+          },
+          {
+            "accuracy": 0.6666666666666666,
+            "count": 6,
+            "lower": 0.6,
+            "mean_probability": 0.6346634098294882,
+            "upper": 0.7
+          },
+          {
+            "accuracy": 0.3333333333333333,
+            "count": 3,
+            "lower": 0.7,
+            "mean_probability": 0.745656881635063,
+            "upper": 0.8
+          },
+          {
+            "accuracy": 0.8571428571428571,
+            "count": 7,
+            "lower": 0.8,
+            "mean_probability": 0.8520009724175994,
+            "upper": 0.9
+          },
+          {
+            "accuracy": 0.9024793388429752,
+            "count": 605,
+            "lower": 0.9,
+            "mean_probability": 0.9988276917849117,
+            "upper": 1.0
+          }
+        ]
+      },
+      "recall": 0.8632478632478633,
+      "threshold_policy": "argmax calibrated probabilities; binary threshold fixed a priori at 0.5"
+    },
+    "r80": {
+      "accuracy": 0.9033816425120773,
+      "auc_roc": 0.9861193930961373,
+      "balanced_accuracy": 0.8751739216855496,
+      "calibration": {
+        "brier_multiclass_sum": 0.15913708303541993,
+        "ece_10_equal_width_top_label": 0.07119771363991448,
+        "nll": 0.3058969112474481,
+        "reliability_bins": [
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.0,
+            "mean_probability": null,
+            "upper": 0.1
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.1,
+            "mean_probability": null,
+            "upper": 0.2
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.2,
+            "mean_probability": null,
+            "upper": 0.3
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.3,
+            "mean_probability": null,
+            "upper": 0.4
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.4,
+            "mean_probability": null,
+            "upper": 0.5
+          },
+          {
+            "accuracy": 0.5,
+            "count": 2,
+            "lower": 0.5,
+            "mean_probability": 0.5732736880383882,
+            "upper": 0.6
+          },
+          {
+            "accuracy": 0.3333333333333333,
+            "count": 6,
+            "lower": 0.6,
+            "mean_probability": 0.6495702009672678,
+            "upper": 0.7
+          },
+          {
+            "accuracy": 0.35294117647058826,
+            "count": 17,
+            "lower": 0.7,
+            "mean_probability": 0.7492673078431462,
+            "upper": 0.8
+          },
+          {
+            "accuracy": 0.4166666666666667,
+            "count": 12,
+            "lower": 0.8,
+            "mean_probability": 0.8574552669388616,
+            "upper": 0.9
+          },
+          {
+            "accuracy": 0.9366438356164384,
+            "count": 584,
+            "lower": 0.9,
+            "mean_probability": 0.9882582262875115,
+            "upper": 1.0
+          }
+        ]
+      },
+      "class_names": [
+        "Normal",
+        "Pneumonia"
+      ],
+      "confusion_matrix": [
+        [
+          178,
+          56
+        ],
+        [
+          4,
+          383
+        ]
+      ],
+      "f1": 0.8915650027938163,
+      "n_samples": 621,
+      "operating": {
+        "false_per_100_negative": 23.931623931623932,
+        "fn": 4,
+        "fp": 56,
+        "reviews": 439,
+        "reviews_per_100": 70.69243156199678,
+        "sensitivity": 0.9896640826873385,
+        "specificity": 0.7606837606837606,
+        "tn": 178,
+        "tp": 383
+      },
+      "per_class": {
+        "Normal": {
+          "auroc": 0.9861193930961373,
+          "average_precision": 0.980415196996071,
+          "f1": 0.8557692307692307,
+          "precision": 0.978021978021978,
+          "recall": 0.7606837606837606,
+          "support": 234
+        },
+        "Pneumonia": {
+          "auroc": 0.9861193930961373,
+          "average_precision": 0.9912608113485581,
+          "f1": 0.927360774818402,
+          "precision": 0.8724373576309795,
+          "recall": 0.9896640826873385,
+          "support": 387
+        }
+      },
+      "pneumonia_sensitivity": 0.9896640826873385,
+      "pneumonia_specificity": 0.7606837606837606,
+      "precision": 0.9252296678264788,
+      "raw": {
+        "brier_multiclass_sum": 0.18170944867571653,
+        "ece_10_equal_width_top_label": 0.09114708822776908,
+        "nll": 0.652179948764067,
+        "reliability_bins": [
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.0,
+            "mean_probability": null,
+            "upper": 0.1
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.1,
+            "mean_probability": null,
+            "upper": 0.2
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.2,
+            "mean_probability": null,
+            "upper": 0.3
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.3,
+            "mean_probability": null,
+            "upper": 0.4
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.4,
+            "mean_probability": null,
+            "upper": 0.5
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.5,
+            "mean_probability": null,
+            "upper": 0.6
+          },
+          {
+            "accuracy": 0.5,
+            "count": 2,
+            "lower": 0.6,
+            "mean_probability": 0.6652019933124996,
+            "upper": 0.7
+          },
+          {
+            "accuracy": 0.3333333333333333,
+            "count": 3,
+            "lower": 0.7,
+            "mean_probability": 0.7674834373267821,
+            "upper": 0.8
+          },
+          {
+            "accuracy": 0.5,
+            "count": 6,
+            "lower": 0.8,
+            "mean_probability": 0.8657460214099597,
+            "upper": 0.9
+          },
+          {
+            "accuracy": 0.9114754098360656,
+            "count": 610,
+            "lower": 0.9,
+            "mean_probability": 0.9979918219055401,
+            "upper": 1.0
+          }
+        ]
+      },
+      "recall": 0.8751739216855496,
+      "threshold_policy": "argmax calibrated probabilities; binary threshold fixed a priori at 0.5"
+    },
+    "start": {
+      "accuracy": 0.893719806763285,
+      "auc_roc": 0.9858322842818967,
+      "balanced_accuracy": 0.8598191214470284,
+      "calibration": {
+        "brier_multiclass_sum": 0.1895583207260823,
+        "ece_10_equal_width_top_label": 0.08141752526614432,
+        "nll": 0.3828825396275934,
+        "reliability_bins": [
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.0,
+            "mean_probability": null,
+            "upper": 0.1
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.1,
+            "mean_probability": null,
+            "upper": 0.2
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.2,
+            "mean_probability": null,
+            "upper": 0.3
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.3,
+            "mean_probability": null,
+            "upper": 0.4
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.4,
+            "mean_probability": null,
+            "upper": 0.5
+          },
+          {
+            "accuracy": 0.5714285714285714,
+            "count": 7,
+            "lower": 0.5,
+            "mean_probability": 0.5577094965051326,
+            "upper": 0.6
+          },
+          {
+            "accuracy": 0.6666666666666666,
+            "count": 6,
+            "lower": 0.6,
+            "mean_probability": 0.6636344998817533,
+            "upper": 0.7
+          },
+          {
+            "accuracy": 0.625,
+            "count": 8,
+            "lower": 0.7,
+            "mean_probability": 0.7538875217521552,
+            "upper": 0.8
+          },
+          {
+            "accuracy": 0.6,
+            "count": 20,
+            "lower": 0.8,
+            "mean_probability": 0.8518654032922848,
+            "upper": 0.9
+          },
+          {
+            "accuracy": 0.9137931034482759,
+            "count": 580,
+            "lower": 0.9,
+            "mean_probability": 0.9903062903883434,
+            "upper": 1.0
+          }
+        ]
+      },
+      "class_names": [
+        "Normal",
+        "Pneumonia"
+      ],
+      "confusion_matrix": [
+        [
+          169,
+          65
+        ],
+        [
+          1,
+          386
+        ]
+      ],
+      "f1": 0.8789373567428342,
+      "n_samples": 621,
+      "operating": {
+        "false_per_100_negative": 25.641025641025642,
+        "fn": 4,
+        "fp": 60,
+        "reviews": 443,
+        "reviews_per_100": 71.33655394524959,
+        "sensitivity": 0.9896640826873385,
+        "specificity": 0.7435897435897436,
+        "tn": 174,
+        "tp": 383
+      },
+      "per_class": {
+        "Normal": {
+          "auroc": 0.9858322842818967,
+          "average_precision": 0.979397600355359,
+          "f1": 0.8366336633663366,
+          "precision": 0.9941176470588236,
+          "recall": 0.7222222222222222,
+          "support": 234
+        },
+        "Pneumonia": {
+          "auroc": 0.9858322842818966,
+          "average_precision": 0.9912759072424029,
+          "f1": 0.9212410501193318,
+          "precision": 0.8558758314855875,
+          "recall": 0.9974160206718347,
+          "support": 387
+        }
+      },
+      "pneumonia_sensitivity": 0.9974160206718347,
+      "pneumonia_specificity": 0.7222222222222222,
+      "precision": 0.9249967392722056,
+      "raw": {
+        "brier_multiclass_sum": 0.20511356826771496,
+        "ece_10_equal_width_top_label": 0.10022078853788542,
+        "nll": 0.7820321538220474,
+        "reliability_bins": [
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.0,
+            "mean_probability": null,
+            "upper": 0.1
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.1,
+            "mean_probability": null,
+            "upper": 0.2
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.2,
+            "mean_probability": null,
+            "upper": 0.3
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.3,
+            "mean_probability": null,
+            "upper": 0.4
+          },
+          {
+            "accuracy": null,
+            "count": 0,
+            "lower": 0.4,
+            "mean_probability": null,
+            "upper": 0.5
+          },
+          {
+            "accuracy": 0.6666666666666666,
+            "count": 3,
+            "lower": 0.5,
+            "mean_probability": 0.5494591286472393,
+            "upper": 0.6
+          },
+          {
+            "accuracy": 0.5,
+            "count": 4,
+            "lower": 0.6,
+            "mean_probability": 0.6766090038838712,
+            "upper": 0.7
+          },
+          {
+            "accuracy": 1.0,
+            "count": 1,
+            "lower": 0.7,
+            "mean_probability": 0.7332998442395224,
+            "upper": 0.8
+          },
+          {
+            "accuracy": 0.625,
+            "count": 8,
+            "lower": 0.8,
+            "mean_probability": 0.849411508508964,
+            "upper": 0.9
+          },
+          {
+            "accuracy": 0.9008264462809917,
+            "count": 605,
+            "lower": 0.9,
+            "mean_probability": 0.9985405931051254,
+            "upper": 1.0
+          }
+        ]
+      },
+      "recall": 0.8598191214470284,
+      "threshold_policy": "argmax calibrated probabilities; binary threshold fixed a priori at 0.5"
+    }
+  },
+  "bundle": "60cf842d8cb7df7003f0390d4cf912d1407c31172096ba6d8cf96df7c10c1698"
+}

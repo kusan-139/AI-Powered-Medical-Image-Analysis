@@ -1,0 +1,276 @@
+{
+  "calibration": {
+    "calibrated": {
+      "brier_multiclass_sum": 0.028361880959761453,
+      "ece_10_equal_width_top_label": 0.006029934914686211,
+      "nll": 0.05236764854101226,
+      "reliability_bins": [
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.0,
+          "mean_probability": null,
+          "upper": 0.1
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.1,
+          "mean_probability": null,
+          "upper": 0.2
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.2,
+          "mean_probability": null,
+          "upper": 0.30000000000000004
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.30000000000000004,
+          "mean_probability": null,
+          "upper": 0.4
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.4,
+          "mean_probability": null,
+          "upper": 0.5
+        },
+        {
+          "accuracy": 0.6666666666666666,
+          "count": 3,
+          "lower": 0.5,
+          "mean_probability": 0.5529314170321095,
+          "upper": 0.6
+        },
+        {
+          "accuracy": 1.0,
+          "count": 1,
+          "lower": 0.6000000000000001,
+          "mean_probability": 0.669805736924081,
+          "upper": 0.7000000000000001
+        },
+        {
+          "accuracy": 0.8,
+          "count": 5,
+          "lower": 0.7000000000000001,
+          "mean_probability": 0.7493600406982008,
+          "upper": 0.8
+        },
+        {
+          "accuracy": 0.625,
+          "count": 8,
+          "lower": 0.8,
+          "mean_probability": 0.8526566879102416,
+          "upper": 0.9
+        },
+        {
+          "accuracy": 0.9914821124361158,
+          "count": 587,
+          "lower": 0.9,
+          "mean_probability": 0.9930089052413968,
+          "upper": 1.0
+        }
+      ]
+    },
+    "groups": 318,
+    "manifest_sha256": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+    "method": "scalar temperature NLL",
+    "n_samples": 604,
+    "raw": {
+      "brier_multiclass_sum": 0.030759729119540943,
+      "ece_10_equal_width_top_label": 0.01649330994867748,
+      "nll": 0.08543069194784124,
+      "reliability_bins": [
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.0,
+          "mean_probability": null,
+          "upper": 0.1
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.1,
+          "mean_probability": null,
+          "upper": 0.2
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.2,
+          "mean_probability": null,
+          "upper": 0.30000000000000004
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.30000000000000004,
+          "mean_probability": null,
+          "upper": 0.4
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.4,
+          "mean_probability": null,
+          "upper": 0.5
+        },
+        {
+          "accuracy": 0.0,
+          "count": 1,
+          "lower": 0.5,
+          "mean_probability": 0.5208905952902627,
+          "upper": 0.6
+        },
+        {
+          "accuracy": 1.0,
+          "count": 2,
+          "lower": 0.6000000000000001,
+          "mean_probability": 0.6575286465410273,
+          "upper": 0.7000000000000001
+        },
+        {
+          "accuracy": null,
+          "count": 0,
+          "lower": 0.7000000000000001,
+          "mean_probability": null,
+          "upper": 0.8
+        },
+        {
+          "accuracy": 1.0,
+          "count": 2,
+          "lower": 0.8,
+          "mean_probability": 0.851921733183971,
+          "upper": 0.9
+        },
+        {
+          "accuracy": 0.9849749582637729,
+          "count": 599,
+          "lower": 0.9,
+          "mean_probability": 0.999098446365878,
+          "upper": 1.0
+        }
+      ]
+    },
+    "source_checkpoint_sha256": "b90d9b54f81a85eb87890639f068e41606aa228efc93684f84c92136d279d121",
+    "split": "calibration",
+    "temperature": 2.1805413110591045
+  },
+  "calibration_units": 604,
+  "candidate_advanced": false,
+  "checkpoint_sha256": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92",
+  "classes": [
+    "Normal",
+    "Pneumonia"
+  ],
+  "development_manifest_sha256": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+  "edge_temperature": 3.7810105303564945,
+  "preprocessing": {
+    "channels": "grayscale_replicated",
+    "decode": "PIL_RGB_uint8_no_orientation_rewrite",
+    "mask_interpolation": "nearest",
+    "normalization": "ImageNet",
+    "quality_min_range": 10,
+    "quality_min_side": 32,
+    "quality_min_std": 2.0,
+    "resize": "aspect_preserving_zero_letterbox",
+    "size": [
+      224,
+      224
+    ],
+    "task": "pneumonia",
+    "version": "medical-raster-v3"
+  },
+  "protocol_sha256": "9bfaae9b09948e32de0ff7c5a7d453fbdb50fcf9a7d84adeb696e79415f612ca",
+  "thresholds": [
+    0.7854028343234172,
+    0.08759164286675868
+  ],
+  "validation": {
+    "counts_at_half": {
+      "n": 623,
+      "negative": 162,
+      "policy": {
+        "fn": 90,
+        "fp": 5,
+        "reviews_per_100": 60.35313001605136,
+        "tn": 157,
+        "tp": 371
+      },
+      "positive": 461,
+      "reference": {
+        "fn": 9,
+        "fp": 2,
+        "reviews_per_100": 72.87319422150883,
+        "tn": 160,
+        "tp": 452
+      },
+      "sensitivity": {
+        "paired_difference": {
+          "groups": 197,
+          "lower": -0.21187219568678536,
+          "method": "95% percentile group bootstrap",
+          "replicates": 300,
+          "upper": -0.13790132750674772,
+          "value": -0.175704989154013
+        },
+        "policy": {
+          "groups": 197,
+          "lower": 0.76658690771594,
+          "method": "95% percentile group bootstrap",
+          "replicates": 300,
+          "upper": 0.846396182876599,
+          "value": 0.8047722342733189
+        },
+        "reference": {
+          "groups": 197,
+          "lower": 0.9666603821015586,
+          "method": "95% percentile group bootstrap",
+          "replicates": 300,
+          "upper": 0.9910218168992795,
+          "value": 0.9804772234273319
+        }
+      },
+      "specificity": {
+        "paired_difference": {
+          "groups": 121,
+          "lower": -0.04417144335642067,
+          "method": "95% percentile group bootstrap",
+          "replicates": 300,
+          "upper": 0.00619536042944785,
+          "value": -0.018518518518518517
+        },
+        "policy": {
+          "groups": 121,
+          "lower": 0.9389240077280276,
+          "method": "95% percentile group bootstrap",
+          "replicates": 300,
+          "upper": 0.9938470423388623,
+          "value": 0.9691358024691358
+        },
+        "reference": {
+          "groups": 121,
+          "lower": 0.9641734388366126,
+          "method": "95% percentile group bootstrap",
+          "replicates": 300,
+          "upper": 1.0,
+          "value": 0.9876543209876543
+        }
+      }
+    },
+    "flips": 86,
+    "mean_abs_score_shift": 0.14675872134100923,
+    "mean_score_shift": -0.1285572895052478,
+    "n": 623,
+    "specificity_at_floor": [
+      0.9876543209876543,
+      0.5802469135802469
+    ]
+  }
+}

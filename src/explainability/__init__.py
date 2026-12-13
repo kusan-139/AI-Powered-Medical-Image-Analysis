@@ -1,6 +1,5 @@
 """
 src/explainability/__init__.py
+Model explainability modules.
 """
-from .gradcam import run_gradcam_demo
-
-__all__ = ["run_gradcam_demo"]
+from .gradcam import generate_gradcam, generate_batch_gradcam

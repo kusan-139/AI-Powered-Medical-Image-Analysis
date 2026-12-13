@@ -1,0 +1,23 @@
+{
+  "arms": {
+    "n1024": {
+      "temperature": 1.8748095756721999
+    },
+    "r70": {
+      "temperature": 1.8660984373120637
+    },
+    "r80": {
+      "temperature": 1.8531013569443788
+    },
+    "start": {
+      "source": "edc57048636eb9e69b74b32a88fd577a11c95ca25a623a10770962560a3aabb8",
+      "temperature": 1.8505920287405908
+    }
+  },
+  "stamp": {
+    "calibration": "667c1798e865096ddd5f0b1c3ea12ffd12d98afaede9e58745db8a4358f9418f",
+    "evaluator": "a61bfb3cb709ac31c9954f4d90e973f4325986e3c41bc00908cd3c1153cea443",
+    "manifest": "2b9caec2460b5ff889eec87a62221edb64ddb7b8e1a2669e3463fb32dc0f9448",
+    "selection": "393b33697b3b2f0670c039acd5b7a5794cca3ab9774bd48beb208c237415e1d9"
+  }
+}

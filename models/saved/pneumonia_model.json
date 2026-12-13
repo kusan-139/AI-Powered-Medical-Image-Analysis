@@ -1,0 +1,9 @@
+{
+  "backbone": "efficientnet_b2",
+  "best_val_metric": 0.984065772207493,
+  "checkpoint_sha256": "45f4dd82b21c281e9994e97758f85bdcea1276b4bd4b3c611243cf728c788d92",
+  "manifest_sha256": "40911588d8fc34ff0c4264c7f84088b743fc6e4bea9af24f82a7be9e58567e34",
+  "pipeline_version": "repair-v3",
+  "report": "D:\\projects\\AI-Powered Medical Image Analysis\\outputs\\reports\\pneumonia_eval_provider_v3.json",
+  "training_status": "validation early stopping"
+}

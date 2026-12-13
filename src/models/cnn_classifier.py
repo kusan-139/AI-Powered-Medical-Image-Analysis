@@ -1,205 +1,238 @@
 """
 src/models/cnn_classifier.py
 ──────────────────────────────────────────────────────────
-CNN model builder supporting multiple backbones:
-  • MobileNetV2  (fast, lightweight — default)
-  • ResNet50     (high accuracy)
-  • EfficientNetB0 (best accuracy/size trade-off)
-  • VGG16        (classic, interpretable)
-  • Custom CNN   (built from scratch — no pretrained weights)
+PyTorch CNN classifier using timm pretrained backbones.
 
-For demo/portfolio use we provide a NumPy-only "mock" model
-so the project works without GPU / heavy dependencies.
+Supported backbones:
+  • EfficientNet-B0/B1/B2 (best accuracy/size trade-off)
+  • ResNet34/50 (classic, reliable)
+  • MobileNetV2/V3 (fast, lightweight)
+
+Architecture:
+  backbone (frozen or unfrozen)
+  → AdaptiveAvgPool
+  → Dropout → FC(512) → ReLU → Dropout → FC(num_classes)
+
+Training strategy:
+  Phase 1: Freeze backbone, train head (fast convergence)
+  Phase 2: Unfreeze top layers, fine-tune with low LR
 ──────────────────────────────────────────────────────────
 """
 
-from typing import Tuple, Optional, Any
-import numpy as np
+from typing import Tuple, Optional, List
+import torch
+import torch.nn as nn
 
-
-# ══════════════════════════════════════════════════════════
-#  FRAMEWORK DETECTION
-# ══════════════════════════════════════════════════════════
-
-_TF_AVAILABLE = False
 try:
-    import tensorflow as tf
-    from tensorflow import keras
-    _TF_AVAILABLE = True
+    import timm
+    TIMM_AVAILABLE = True
 except ImportError:
-    pass
-
-_TORCH_AVAILABLE = False
-try:
-    import torch
-    import torch.nn as nn
-    _TORCH_AVAILABLE = True
-except ImportError:
-    pass
+    TIMM_AVAILABLE = False
 
 
-# ══════════════════════════════════════════════════════════
-#  PUBLIC: build_cnn_model  — returns Keras model or Mock
-# ══════════════════════════════════════════════════════════
-
-def build_cnn_model(
-    input_shape: Tuple[int, int, int] = (224, 224, 3),
-    num_classes: int = 2,
-    backbone: str = "mobilenet_v2",
-    pretrained: bool = True,
-    dropout: float = 0.4,
-) -> Any:
+class MedicalClassifier(nn.Module):
     """
-    Build and return a CNN classification model.
-
-    If TensorFlow / Keras is not installed, falls back to
-    a lightweight MockModel that uses NumPy for forward passes.
+    Medical image classifier built on top of a pretrained backbone.
 
     Parameters
     ----------
-    input_shape  : (H, W, C)
-    num_classes  : number of output classes
-    backbone     : 'mobilenet_v2' | 'resnet50' | 'efficientnet_b0' |
-                   'vgg16' | 'custom' | 'mock'
-    pretrained   : load ImageNet weights (requires internet first run)
-    dropout      : dropout rate before output head
-
-    Returns
-    -------
-    A Keras Model (if TF available) or MockModel instance
-    """
-    if not _TF_AVAILABLE or backbone == "mock":
-        print("  [INFO] TensorFlow not found — using MockModel for demo.")
-        return MockModel(input_shape=input_shape, num_classes=num_classes)
-
-    return _build_keras_model(input_shape, num_classes, backbone, pretrained, dropout)
-
-
-# ══════════════════════════════════════════════════════════
-#  KERAS MODEL BUILDER
-# ══════════════════════════════════════════════════════════
-
-def _build_keras_model(
-    input_shape, num_classes, backbone, pretrained, dropout
-) -> "keras.Model":
-    weights = "imagenet" if pretrained else None
-
-    backbone_builders = {
-        "mobilenet_v2"    : keras.applications.MobileNetV2,
-        "resnet50"        : keras.applications.ResNet50,
-        "efficientnet_b0" : keras.applications.EfficientNetB0,
-        "vgg16"           : keras.applications.VGG16,
-    }
-
-    if backbone not in backbone_builders and backbone != "custom":
-        raise ValueError(
-            f"Unknown backbone '{backbone}'. "
-            f"Choose from: {list(backbone_builders.keys()) + ['custom']}"
-        )
-
-    inputs = keras.Input(shape=input_shape, name="input_image")
-
-    if backbone == "custom":
-        x = _custom_cnn_body(inputs)
-    else:
-        base = backbone_builders[backbone](
-            include_top=False,
-            weights=weights,
-            input_tensor=inputs,
-        )
-        base.trainable = False    # freeze backbone for transfer learning
-        x = base.output
-
-    # ── Classification head ───────────────────────────────
-    x = keras.layers.GlobalAveragePooling2D()(x)
-    x = keras.layers.BatchNormalization()(x)
-    x = keras.layers.Dense(256, activation="relu")(x)
-    x = keras.layers.Dropout(dropout)(x)
-    x = keras.layers.Dense(128, activation="relu")(x)
-    x = keras.layers.Dropout(dropout / 2)(x)
-
-    activation = "sigmoid" if num_classes == 2 else "softmax"
-    units      = 1 if num_classes == 2 else num_classes
-    outputs    = keras.layers.Dense(units, activation=activation, name="predictions")(x)
-
-    model = keras.Model(inputs=inputs, outputs=outputs, name=f"MedicalCNN_{backbone}")
-
-    loss = (
-        "binary_crossentropy"
-        if num_classes == 2
-        else "sparse_categorical_crossentropy"
-    )
-    model.compile(
-        optimizer=keras.optimizers.Adam(learning_rate=1e-4),
-        loss=loss,
-        metrics=["accuracy", keras.metrics.AUC(name="auc")],
-    )
-    return model
-
-
-def _custom_cnn_body(inputs):
-    """Lightweight custom CNN (no pretrained weights)."""
-    x = keras.layers.Conv2D(32, 3, padding="same", activation="relu")(inputs)
-    x = keras.layers.MaxPooling2D()(x)
-    x = keras.layers.BatchNormalization()(x)
-
-    x = keras.layers.Conv2D(64, 3, padding="same", activation="relu")(x)
-    x = keras.layers.MaxPooling2D()(x)
-    x = keras.layers.BatchNormalization()(x)
-
-    x = keras.layers.Conv2D(128, 3, padding="same", activation="relu")(x)
-    x = keras.layers.MaxPooling2D()(x)
-    x = keras.layers.BatchNormalization()(x)
-
-    x = keras.layers.Conv2D(256, 3, padding="same", activation="relu")(x)
-    x = keras.layers.MaxPooling2D()(x)
-    return x
-
-
-# ══════════════════════════════════════════════════════════
-#  MOCK MODEL — works without any ML framework
-# ══════════════════════════════════════════════════════════
-
-class MockModel:
-    """
-    A minimal fake model that produces random-but-consistent
-    predictions. Used for demo / CI when TF is not installed.
+    backbone : str
+        Name of the timm backbone (e.g., 'efficientnet_b2').
+    num_classes : int
+        Number of output classes.
+    pretrained : bool
+        Use ImageNet pretrained weights.
+    dropout : float
+        Dropout rate in the classification head.
     """
 
     def __init__(
         self,
-        input_shape: Tuple[int, int, int] = (224, 224, 3),
+        backbone: str = "efficientnet_b2",
         num_classes: int = 2,
-        seed: int = 42,
+        pretrained: bool = True,
+        dropout: float = 0.3,
     ):
-        self.input_shape = input_shape
+        super().__init__()
+
+        self.backbone_name = backbone
         self.num_classes = num_classes
-        self._rng = np.random.default_rng(seed)
-        self._params = 3_500_000    # fake param count
 
-    def count_params(self) -> int:
-        return self._params
+        if not TIMM_AVAILABLE:
+            raise ImportError(
+                "timm is required for pretrained backbones. "
+                "Install with: pip install timm"
+            )
 
-    def summary(self, print_fn=print):
-        print_fn(f"MockModel(input={self.input_shape}, classes={self.num_classes})")
-        print_fn(f"  Total params: {self._params:,} (mock)")
+        # Create backbone with timm (removes classification head)
+        self.backbone = timm.create_model(
+            backbone,
+            pretrained=pretrained,
+            num_classes=0,          # Remove classifier head
+            global_pool="avg",      # Global average pooling
+        )
 
-    def predict(self, X: np.ndarray, **kwargs) -> np.ndarray:
+        n_features = self.backbone.num_features
+
+        # Classification head
+        self.classifier = nn.Sequential(
+            nn.Dropout(p=dropout),
+            nn.Linear(n_features, 512),
+            nn.ReLU(inplace=True),
+            nn.LayerNorm(512),
+            nn.Dropout(p=dropout / 2),
+            nn.Linear(512, num_classes if num_classes > 2 else 1),
+        )
+
+        # Initialize classifier weights
+        self._init_classifier()
+
+        # Small initial logits avoid overconfident random heads during fine tuning.
+        nn.init.normal_(self.classifier[-1].weight, std=0.01)
+        nn.init.zeros_(self.classifier[-1].bias)
+
+        # Freeze backbone by default (Phase 1 training)
+        self.freeze_backbone()
+
+    def _init_classifier(self):
+        """Initialize classifier head with Kaiming normal."""
+        for m in self.classifier.modules():
+            if isinstance(m, nn.Linear):
+                nn.init.kaiming_normal_(m.weight, mode="fan_out", nonlinearity="relu")
+                if m.bias is not None:
+                    nn.init.zeros_(m.bias)
+            elif isinstance(m, nn.BatchNorm1d):
+                nn.init.ones_(m.weight)
+                nn.init.zeros_(m.bias)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         """
-        Return random confidence scores shaped (N, num_classes).
-        Bias toward correct class for convincing demo metrics.
-        """
-        N = len(X)
-        logits = self._rng.random((N, self.num_classes)).astype(np.float32)
-        # Softmax
-        exp_l = np.exp(logits - logits.max(axis=1, keepdims=True))
-        probs = exp_l / exp_l.sum(axis=1, keepdims=True)
-        return probs
+        Forward pass.
 
-    def get_last_conv_layer(self):
-        """Stub for Grad-CAM compatibility."""
+        Parameters
+        ----------
+        x : torch.Tensor
+            Input tensor of shape (B, 3, H, W).
+
+        Returns
+        -------
+        torch.Tensor
+            Logits of shape (B, num_classes) or (B, 1) for binary.
+        """
+        features = self.backbone(x)       # (B, n_features)
+        logits = self.classifier(features)  # (B, num_classes)
+        return logits
+
+    def freeze_backbone(self):
+        """Freeze all backbone parameters (Phase 1: train head only)."""
+        for param in self.backbone.parameters():
+            param.requires_grad = False
+        self._frozen = True
+        self.backbone.eval()
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+        if self._frozen:
+            self.backbone.eval()
+        return self
+
+    def unfreeze_backbone(self, unfreeze_from: Optional[int] = None):
+        """
+        Unfreeze backbone parameters for fine-tuning (Phase 2).
+
+        Parameters
+        ----------
+        unfreeze_from : int or None
+            If None, unfreeze all layers.
+            If int, unfreeze only the last N layers/blocks.
+        """
+        if unfreeze_from is None:
+            # Unfreeze everything
+            for param in self.backbone.parameters():
+                param.requires_grad = True
+        else:
+            # Unfreeze last N blocks
+            blocks = list(self.backbone.children())
+            for block in blocks[-unfreeze_from:]:
+                for param in block.parameters():
+                    param.requires_grad = True
+        self._frozen = False
+
+    def get_last_conv_layer(self) -> nn.Module:
+        """Return the last convolutional layer (for Grad-CAM)."""
+        # For timm models, the feature extractor's last conv block
+        for name, module in reversed(list(self.backbone.named_modules())):
+            if isinstance(module, nn.Conv2d):
+                return module
         return None
 
-    def fit(self, *args, **kwargs):
-        history = {"loss": [0.5, 0.4, 0.3], "accuracy": [0.7, 0.8, 0.85]}
-        return type("History", (), {"history": history})()
+    def get_num_trainable_params(self) -> int:
+        """Return the number of trainable parameters."""
+        return sum(p.numel() for p in self.parameters() if p.requires_grad)
+
+    def get_num_total_params(self) -> int:
+        """Return the total number of parameters."""
+        return sum(p.numel() for p in self.parameters())
+
+    def summary(self):
+        """Print model summary."""
+        total = self.get_num_total_params()
+        trainable = self.get_num_trainable_params()
+        frozen = total - trainable
+        print(f"\n  Model: MedicalClassifier ({self.backbone_name})")
+        print(f"  Classes: {self.num_classes}")
+        print(f"  Total params:     {total:>12,}")
+        print(f"  Trainable params: {trainable:>12,}")
+        print(f"  Frozen params:    {frozen:>12,}")
+        print(f"  Backbone frozen:  {self._frozen}")
+        print()
+
+
+def build_classifier(
+    task: str = "pneumonia",
+    config: dict = None,
+) -> MedicalClassifier:
+    """
+    Build a classifier for the given task.
+
+    Parameters
+    ----------
+    task : str
+        'pneumonia' or 'skin'
+    config : dict or None
+        Task-specific configuration from config.yaml
+
+    Returns
+    -------
+    MedicalClassifier
+    """
+    defaults = {
+        "pneumonia": {
+            "backbone": "efficientnet_b2",
+            "num_classes": 2,
+            "dropout": 0.3,
+        },
+        "skin": {
+            "backbone": "efficientnet_b1",
+            "num_classes": 7,
+            "dropout": 0.3,
+        },
+    }
+
+    cfg = defaults.get(task, defaults["pneumonia"])
+    if config:
+        cfg.update({
+            "backbone": config.get("backbone", cfg["backbone"]),
+            "num_classes": config.get("num_classes", cfg["num_classes"]),
+            "dropout": config.get("dropout", cfg.get("dropout", 0.3)),
+        })
+
+    model = MedicalClassifier(
+        backbone=cfg["backbone"],
+        num_classes=cfg["num_classes"],
+        pretrained=(config or {}).get("pretrained", True),
+        dropout=cfg["dropout"],
+    )
+
+    model.summary()
+    return model
