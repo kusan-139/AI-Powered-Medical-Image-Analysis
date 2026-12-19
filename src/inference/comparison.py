@@ -16,7 +16,7 @@ from models.checkpoint import model_from_checkpoint
 from preprocessing.preprocess import restore_map, validate_image
 
 MANIFEST = ROOT / 'models/research/comparison.json'
-FINGERPRINT = 'ee27ac6f950d6ccd63ce3b2e057ce0cf107456047263ff25aae2ddc5d7068a80'
+FINGERPRINT = '52bfff3d0c0c6753512cecebb703b1b621fbbf5973cdb836e47f09bf12b4667b'
 # Avoid competing GPU allocations from concurrent comparison requests.
 _lock = Lock()
 
@@ -28,16 +28,10 @@ def roster(task):
     return json.loads(blob)[task]
 
 
-def _verified(path, expected, unpacked_sha256=None):
+def _verified(path, expected):
     blob = (ROOT / path).read_bytes()
     if hashlib.sha256(blob).hexdigest() != expected:
         raise ValueError('Comparison weights do not match the frozen study.')
-    if unpacked_sha256:
-        # Group bytes by position within each float for lossless compression.
-        with np.load(BytesIO(blob), allow_pickle=False) as archive:
-            blob = archive['lanes'].T.tobytes() + archive['tail'].tobytes()
-        if hashlib.sha256(blob).hexdigest() != unpacked_sha256:
-            raise ValueError('Reconstructed checkpoint differs from the study.')
     return torch.load(BytesIO(blob), map_location='cpu', weights_only=True)
 
 
@@ -78,7 +72,7 @@ def _overlay(image, spatial, target, size):
 class ComparisonPredictor(Predictor):
     def __init__(self, task, entry, device):
         self.task, self.selection, self.device = task, entry, device
-        ck = _verified(entry['checkpoint'], entry['sha256'], entry.get('unpacked_sha256'))
+        ck = _verified(entry['checkpoint'], entry['sha256'])
         self.pair = None
         if 'head_sha256' in entry:
             # The specialist archive stores a fine-tuned B0 state and a separate MLP.

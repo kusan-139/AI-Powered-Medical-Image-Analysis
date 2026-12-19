@@ -131,13 +131,12 @@
     },
     {
       "name": "U-Net / DenseNet-201",
-      "checkpoint": "models/saved/brain_unet_densenet201.npz",
-      "sha256": "79d1e96b369ab055775f67fb503bf565dfc0216f5781c414b2c0b4c8d64ccb15",
+      "checkpoint": "models/saved/brain_unet_densenet201.pt",
+      "sha256": "66985d504608435d1b3a479564d00ec1159d2448e60fecd7a41328150e0c7556",
       "policy": {
         "threshold": 0.5
       },
-      "backbone": "densenet201",
-      "unpacked_sha256": "66985d504608435d1b3a479564d00ec1159d2448e60fecd7a41328150e0c7556"
+      "backbone": "densenet201"
     },
     {
       "name": "U-Net / EfficientNet-B0",

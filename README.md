@@ -4,16 +4,16 @@
 
 Built by **[Kusan Chakraborty](https://github.com/kusan-139)**. The Flask dashboard lets you load public dataset examples, run the available models locally, and inspect classification heatmaps, segmentation masks, and held-out evaluation results.
 
-[Saved model weights](models/saved/) · [Quick start](#quick-start) · [Compare models](#compare-models) · [Dataset downloads](data/README.md) · [Research results](#research-evaluation) · [MIT License](LICENSE)
+[Saved model weights](models/saved/) Â· [Quick start](#quick-start) Â· [Compare models](#compare-models) Â· [Dataset downloads](data/README.md) Â· [Research results](#research-evaluation) Â· [MIT License](LICENSE)
 
 ## Selected research models
 
 | Task and dataset | Selected model | Parameters | Input | Operating policy |
 | --- | --- | ---: | --- | --- |
-| Chest X-ray · Kermany v2 | **DenseNet-201** | 19,078,017 | 224 × 224 | Alert at calibrated pneumonia probability ≥ 0.993972299 |
-| Dermoscopy · HAM10000 | **EfficientNet-B1** | 7,173,671 | 224 × 224 | Retain ordinary melanoma calls and review four-rotation means ≥ 0.134863784 |
-| Brain MRI · LGG | **U-Net / ResNet-34** | 24,436,369 | 256 × 256 | Foreground at sigmoid score ≥ 0.50 |
-| Retinal OCT · Kermany | **DenseNet-201** | 19,079,556 | 224 × 224 | **Withheld.** DRUSEN recall was 70.13% against an 80% minimum |
+| Chest X-ray Â· Kermany v2 | **DenseNet-201** | 19,078,017 | 224 Ã— 224 | Alert at calibrated pneumonia probability â‰¥ 0.993972299 |
+| Dermoscopy Â· HAM10000 | **EfficientNet-B1** | 7,173,671 | 224 Ã— 224 | Retain ordinary melanoma calls and review four-rotation means â‰¥ 0.134863784 |
+| Brain MRI Â· LGG | **U-Net / ResNet-34** | 24,436,369 | 256 Ã— 256 | Foreground at sigmoid score â‰¥ 0.50 |
+| Retinal OCT Â· Kermany | **DenseNet-201** | 19,079,556 | 224 Ã— 224 | **Withheld.** DRUSEN recall was 70.13% against an 80% minimum |
 
 The [selection manifest](models/research/selection.json) pins checkpoint hashes, full-precision thresholds, and probability temperatures. The [DenseNet comparison](outputs/densenet-201/study-01/README.md) explains the trade-offs. Independent validation remains pending. Use these models for research only.
 
@@ -23,11 +23,13 @@ The [selection manifest](models/research/selection.json) pins checkpoint hashes,
 
 ## Quick start
 
-From PowerShell, clone the latest `main` branch and switch to the project folder.
+Install [Git LFS](https://git-lfs.com/) for the brain MRI DenseNet-201 weights. From PowerShell, clone the latest `main` branch and switch to the project folder.
 
 ```powershell
+git lfs install
 git clone https://github.com/kusan-139/AI-Powered-Medical-Image-Analysis.git
 Set-Location .\AI-Powered-Medical-Image-Analysis
+git lfs pull
 ```
 
 **1. Install the Python dependencies.** The PyTorch command below uses the CUDA 12.8 build used on the RTX 5060 research workstation. Select the matching PyTorch build for your system if you use a different GPU or CPU-only inference. [PyTorch installation options](https://pytorch.org/get-started/locally/)
@@ -57,20 +59,20 @@ In the **offline dashboard**, choose a task and load one example or upload one i
 
 | Task | Three models displayed side by side | What to compare |
 | --- | --- | --- |
-| Chest X-ray | DenseNet-201 · DenseNet-121 · EfficientNet-B2 | Predicted class, Grad-CAM, pneumonia probability and alert at each model’s calibrated threshold |
-| Dermoscopy | EfficientNet-B1 · DenseNet-121 · DenseNet-201 | Upright class and Grad-CAM, four-rotation melanoma score and one review decision per model |
-| Brain MRI | ResNet-34 · DenseNet-201 · EfficientNet-B0 as U-Net encoders | Binary masks, slice coverage and mean foreground score |
-| Retinal OCT | DenseNet-201 · DenseNet-121 · EfficientNet-B0 with CNV/DRUSEN specialist | Class, DRUSEN probability and Grad-CAM in offline mode |
+| Chest X-ray | DenseNet-201 Â· DenseNet-121 Â· EfficientNet-B2 | Predicted class, Grad-CAM, pneumonia probability and alert at each modelâ€™s calibrated threshold |
+| Dermoscopy | EfficientNet-B1 Â· DenseNet-121 Â· DenseNet-201 | Upright class and Grad-CAM, four-rotation melanoma score and one review decision per model |
+| Brain MRI | ResNet-34 Â· DenseNet-201 Â· EfficientNet-B0 as U-Net encoders | Binary masks, slice coverage and mean foreground score |
+| Retinal OCT | DenseNet-201 Â· DenseNet-121 Â· EfficientNet-B0 with CNV/DRUSEN specialist | Class, DRUSEN probability and Grad-CAM in offline mode |
 
 The cards show independent results. No scores or masks are averaged across models. Grad-CAM highlights positive contributions to the displayed class. For a routed OCT specialist decision, it explains the CNV/DRUSEN decision margin. White MRI mask pixels indicate predicted foreground. These views support research inspection only.
 
-**Checkpoint availability.** All four tasks have named weights in [models/saved](models/saved/). Each task has three files. The dashboard restores the losslessly compressed MRI DenseNet-201 checkpoint in memory and loads the OCT EfficientNet-B0 specialist from the same file as its backbone. The [comparison manifest](models/research/comparison.json) fixes the model order, SHA-256 hashes and operating policies. The dashboard rejects missing or mismatched weights.
+**Checkpoint availability.** All four tasks have named weights in [models/saved](models/saved/). Each task has three files. Git LFS stores the original brain_unet_densenet201.pt checkpoint. The dashboard loads the OCT EfficientNet-B0 specialist from the same file as its backbone. The [comparison manifest](models/research/comparison.json) fixes the model order, SHA-256 hashes and operating policies. The dashboard rejects missing or mismatched weights.
 
 **OCT is available for offline comparison.** After restoring the datasets, choose **Compare models** to run all three OCT models. Single-model OCT prediction remains disabled pending independent validation. See the [API reference](docs/API_REFERENCE.md#offline-comparison) for details.
 
 ![Brain MRI dashboard showing a binary lesion mask and its foreground coverage](docs/screenshots/brain-mri-mask.png)
 
-*Brain MRI example from Mateusz Buda’s LGG Segmentation Dataset. Mask coverage is the proportion of the slice marked by the model. [Source dataset](https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation)*
+*Brain MRI example from Mateusz Budaâ€™s LGG Segmentation Dataset. Mask coverage is the proportion of the slice marked by the model. [Source dataset](https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation)*
 
 ## Command-line workflow
 
@@ -82,7 +84,7 @@ python main.py --mode evaluate --task all
 python -m unittest discover -s tests -v
 ```
 
-Evaluation uses the selected research profile by default. Offline prediction and evaluation verify the checkpoint and dataset manifest before scoring. The skin policy averages calibrated melanoma probabilities across 0°, 90°, 180°, and 270° and counts each lesion once. The [training-size decisions](outputs/training-size/dynamic/decisions.json) remain available for the earlier experiment. See the [API reference](docs/API_REFERENCE.md) for supported inputs and response formats.
+Evaluation uses the selected research profile by default. Offline prediction and evaluation verify the checkpoint and dataset manifest before scoring. The skin policy averages calibrated melanoma probabilities across 0Â°, 90Â°, 180Â°, and 270Â° and counts each lesion once. The [training-size decisions](outputs/training-size/dynamic/decisions.json) remain available for the earlier experiment. See the [API reference](docs/API_REFERENCE.md) for supported inputs and response formats.
 
 ## Research evaluation
 
@@ -109,6 +111,6 @@ The full local research workspace also contains resumable training runs, per-cas
 
 ## Author and license
 
-**Kusan Chakraborty** · [GitHub profile](https://github.com/kusan-139)
+**Kusan Chakraborty** Â· [GitHub profile](https://github.com/kusan-139)
 
-Copyright © 2026 Kusan Chakraborty. The project’s original software is available under the [MIT License](LICENSE). Third-party datasets retain their [source licenses and attribution requirements](https://github.com/kusan-139/AI-Powered-Medical-Image-Analysis/releases/tag/datasets-20261213).
+Copyright Â© 2026 Kusan Chakraborty. The projectâ€™s original software is available under the [MIT License](LICENSE). Third-party datasets retain their [source licenses and attribution requirements](https://github.com/kusan-139/AI-Powered-Medical-Image-Analysis/releases/tag/datasets-20261213).

@@ -1,2 +1,2 @@
 models/saved/*.pt binary
-models/saved/*.npz binary
+models/saved/brain_unet_densenet201.pt filter=lfs diff=lfs merge=lfs -text
